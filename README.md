@@ -1,0 +1,2 @@
+# jurnal-terpadu
+smp-smk
