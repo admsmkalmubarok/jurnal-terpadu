@@ -24,6 +24,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 
   <style>
     :root {
@@ -1680,38 +1681,29 @@
         <!-- Form Tambah / Edit Tautan & Upload Ikon Khusus Admin -->
         <div class="card-u role-admin-only hidden" id="admin-tautan-editor-card">
           <div class="card-h">
-            <span><i class="fas fa-plus-circle text-primary me-1"></i> Kelola Tautan &amp; Upload Ikon Link (Khusus Admin)</span>
-            <div class="d-flex align-items-center gap-2">
-              <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="seedSampleTautanData()">
-                <i class="fas fa-magic me-1"></i> Muat 4 Contoh Sampel
-              </button>
-              <span class="badge bg-primary" id="sl-mode-badge">Mode Tambah Tautan</span>
-            </div>
+            <span><i class="fas fa-plus-circle text-primary me-1"></i> Kelola Tautan &amp; Upload Ikon Link (Khusus Admin - Unit <span class="unit-active-text">SMP</span>)</span>
+            <span class="badge bg-primary" id="sl-mode-badge">Mode Tambah Tautan</span>
           </div>
           <div class="card-b">
-            <form onsubmit="event.preventDefault(); saveSidebarLinkItem();" class="row g-3 align-items-start">
+            <form novalidate onsubmit="event.preventDefault(); saveSidebarLinkItem();" class="row g-3 align-items-start">
               <input type="hidden" id="sl-id">
               <div class="col-12 col-md-8">
                 <div class="row g-2">
                   <div class="col-12 col-sm-6">
-                    <label class="small fw-bold mb-1">Judul Tautan / Aplikasi</label>
-                    <input type="text" id="sl-title" class="form-control" placeholder="Contoh: Portal E-Rapor / Dapodik" required>
+                    <label class="small fw-bold mb-1">Judul Tautan <span class="text-danger">*</span></label>
+                    <input type="text" id="sl-title" class="form-control" placeholder="">
                   </div>
                   <div class="col-12 col-sm-6">
-                    <label class="small fw-bold mb-1">Target Unit Tampil</label>
-                    <select id="sl-unit" class="form-select">
-                      <option value="ALL">Semua Unit (SMP &amp; SMK)</option>
-                      <option value="SMP">Khusus Unit SMP</option>
-                      <option value="SMK">Khusus Unit SMK</option>
-                    </select>
+                    <label class="small fw-bold mb-1">Lembaga / Unit Aktif</label>
+                    <input type="text" id="sl-unit-display" class="form-control bg-light fw-bold" readonly value="SMP">
                   </div>
                   <div class="col-12 col-sm-7">
-                    <label class="small fw-bold mb-1">Alamat URL Tujuan (https://...)</label>
-                    <input type="url" id="sl-url" class="form-control" placeholder="https://drive.google.com/..." required>
+                    <label class="small fw-bold mb-1">Link / URL Tujuan <span class="text-danger">*</span></label>
+                    <input type="url" id="sl-url" class="form-control" placeholder="">
                   </div>
                   <div class="col-12 col-sm-5">
                     <label class="small fw-bold mb-1">Kategori / Deskripsi Singkat</label>
-                    <input type="text" id="sl-desc" class="form-control" placeholder="Contoh: Akademik & Rapor">
+                    <input type="text" id="sl-desc" class="form-control" placeholder="">
                   </div>
                   <div class="col-12">
                     <label class="small fw-bold mb-1">Upload Gambar Ikon Link (PNG / JPG / WEBP)</label>
@@ -2125,32 +2117,106 @@
           <div class="card-b">
             <form onsubmit="event.preventDefault(); saveUserRecord();" class="row g-2">
               <input type="hidden" id="nu-id">
-              <div class="col-12 col-md-4"><label class="small fw-bold">Nama Lengkap &amp; Gelar</label><input type="text" id="nu-nama" class="form-control" required></div>
+              <div class="col-12 col-md-4"><label class="small fw-bold">Nama Lengkap</label><input type="text" id="nu-nama" class="form-control" required></div>
+              <div class="col-6 col-md-2"><label class="small fw-bold">NIP / ID Guru</label><input type="text" id="nu-nip" class="form-control" placeholder="-"></div>
+              <div class="col-6 col-md-3"><label class="small fw-bold">Mata Pelajaran</label><input type="text" id="nu-mapel" class="form-control" placeholder="Matematika, IPA"></div>
+              <div class="col-6 col-md-3"><label class="small fw-bold">Kelas Wali / Diampu</label><input type="text" id="nu-kelas-wali" class="form-control" placeholder="7A / X TKJ 1 / -"></div>
               <div class="col-6 col-md-3">
-                <label class="small fw-bold">Jabatan / Role</label>
+                <label class="small fw-bold">Role / Jabatan</label>
                 <select id="nu-role" class="form-select">
                   <option value="Guru">Guru</option>
-                  <option value="Tata Usaha">Tata Usaha</option>
+                  <option value="Wali Kelas">Wali Kelas</option>
+                  <option value="Kepsek">Kepsek</option>
                   <option value="Kepala Sekolah">Kepala Sekolah</option>
+                  <option value="Tata Usaha">Tata Usaha</option>
                   <option value="Admin">Admin</option>
                 </select>
               </div>
-              <div class="col-6 col-md-3"><label class="small fw-bold">Password</label><input type="text" id="nu-pass" class="form-control" required></div>
-              <div class="col-6 col-md-2"><label class="small fw-bold">NIP / NIY</label><input type="text" id="nu-nip" class="form-control" placeholder="-"></div>
-              <div class="col-12 col-md-8"><label class="small fw-bold">Mapel Ampuan (Pisahkan dengan koma)</label><input type="text" id="nu-mapel" class="form-control" placeholder="Matematika, IPA"></div>
-              <div class="col-12 col-md-4 d-flex align-items-end gap-2">
-                <button type="submit" class="btn btn-theme w-100" id="btn-save-user">Simpan Pengguna</button>
-                <button type="button" class="btn btn-outline-secondary hidden" id="btn-cancel-edit-user" onclick="resetUserForm()">Batal</button>
+              <div class="col-6 col-md-3"><label class="small fw-bold">Password</label><input type="text" id="nu-pass" class="form-control" placeholder="Default: 12345" required></div>
+              <div class="col-6 col-md-3"><label class="small fw-bold">No. HP / WhatsApp</label><input type="text" id="nu-hp" class="form-control" placeholder="08123456789"></div>
+              <div class="col-6 col-md-3">
+                <label class="small fw-bold">Status Aktif</label>
+                <select id="nu-status" class="form-select">
+                  <option value="Aktif">Aktif</option>
+                  <option value="Non-Aktif">Non-Aktif</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+                <button type="button" class="btn btn-outline-secondary hidden" id="btn-cancel-edit-user" onclick="resetUserForm()">Batal Edit</button>
+                <button type="submit" class="btn btn-theme px-4" id="btn-save-user"><i class="fas fa-save me-1"></i> Simpan Pengguna</button>
               </div>
             </form>
           </div>
         </div>
+
         <div class="card-u">
-          <div class="card-h"><span><i class="fas fa-users me-1"></i> Daftar Akun Guru &amp; Staf</span></div>
+          <div class="card-h">
+            <span><i class="fas fa-users me-1"></i> Daftar Akun Guru &amp; Staf (<span class="unit-active-text">SMP</span>)</span>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="downloadUserExcelTemplate()">
+                <i class="fas fa-file-excel me-1"></i> Download Template Excel
+              </button>
+              <button type="button" class="btn btn-sm btn-success fw-bold" onclick="triggerUserExcelImport()">
+                <i class="fas fa-file-upload me-1"></i> Import Excel
+              </button>
+              <input type="file" id="inp-import-user-excel" class="hidden" accept=".xlsx,.xls" onchange="handleUserExcelFileUpload(this)">
+            </div>
+          </div>
           <div class="card-b">
+            <!-- PANEL PREVIEW IMPORT EXCEL USER -->
+            <div id="user-excel-preview-panel" class="hidden mb-4 p-3 rounded-4 border border-primary bg-primary bg-opacity-10">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div>
+                  <h6 class="fw-bold text-primary mb-0"><i class="fas fa-table me-1"></i> Pratinjau Data Import Excel Pengguna (<span id="user-prev-unit">SMP</span>)</h6>
+                  <small class="text-muted" id="user-prev-summary">Memeriksa validasi baris...</small>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-sm btn-theme fw-bold px-3" onclick="confirmSaveImportedUsers()">
+                    <i class="fas fa-check-circle me-1"></i> Simpan Semua
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger fw-bold px-3" onclick="cancelUserExcelPreview()">
+                    <i class="fas fa-times me-1"></i> Batal
+                  </button>
+                </div>
+              </div>
+              <div class="table-responsive bg-white rounded border" style="max-height: 300px;">
+                <table class="table table-bordered table-sm align-middle mb-0" id="tbl-preview-import-users">
+                  <thead class="table-light text-center small">
+                    <tr>
+                      <th>No</th>
+                      <th>Nama Lengkap</th>
+                      <th>NIP / ID Guru</th>
+                      <th>Mata Pelajaran</th>
+                      <th>Kelas Wali</th>
+                      <th>Role / Jabatan</th>
+                      <th>Password</th>
+                      <th>No. HP / WA</th>
+                      <th>Status Aktif</th>
+                      <th>Lembaga / Unit</th>
+                      <th>Status Validasi &amp; Duplikat</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
             <div class="table-responsive border rounded">
               <table class="table table-bordered table-sm align-middle mb-0 table-theme" id="tbl-users">
-                <thead class="text-center"><tr><th>Nama</th><th>Role</th><th>Mapel</th><th>Status</th><th>NIP</th><th>Password</th><th>Aksi</th></tr></thead>
+                <thead class="text-center">
+                  <tr>
+                    <th>Nama Lengkap</th>
+                    <th>NIP / ID Guru</th>
+                    <th>Mata Pelajaran</th>
+                    <th>Kelas Wali / Kelas yang Diampu</th>
+                    <th>Role / Jabatan</th>
+                    <th>Password</th>
+                    <th>No. HP / WhatsApp</th>
+                    <th>Status Aktif</th>
+                    <th>Lembaga / Unit</th>
+                    <th class="no-print">Aksi</th>
+                  </tr>
+                </thead>
                 <tbody></tbody>
               </table>
             </div>
@@ -2240,23 +2306,103 @@
       <!-- ==================== VIEW: DATA MATA PELAJARAN ==================== -->
       <div id="v-master-mapel" class="view hidden">
         <div class="card-u">
-          <div class="card-h"><span><i class="fas fa-book me-1"></i> Master Data Mata Pelajaran</span></div>
+          <div class="card-h"><span><i class="fas fa-book me-1"></i> Tambah Data Mata Pelajaran (<span class="unit-active-text">SMP</span>)</span></div>
           <div class="card-b">
-            <form onsubmit="event.preventDefault(); addSubject();" class="row g-2 mb-3">
-              <div class="col-4 col-md-2"><input type="text" id="nm-kode" class="form-control" placeholder="Kode" required></div>
-              <div class="col-8 col-md-5"><input type="text" id="nm-nama" class="form-control" placeholder="Nama Mata Pelajaran" required></div>
-              <div class="col-8 col-md-3">
+            <form onsubmit="event.preventDefault(); addSubject();" class="row g-2">
+              <div class="col-4 col-md-2"><label class="small fw-bold">Kode Mapel</label><input type="text" id="nm-kode" class="form-control" placeholder="MTK-01" required></div>
+              <div class="col-8 col-md-4"><label class="small fw-bold">Nama Mata Pelajaran</label><input type="text" id="nm-nama" class="form-control" placeholder="Matematika" required></div>
+              <div class="col-6 col-md-3">
+                <label class="small fw-bold">Kategori Mapel</label>
                 <select id="nm-kelompok" class="form-select">
-                  <option value="Umum">Kelompok Umum</option>
+                  <option value="Umum">Umum</option>
+                  <option value="Mulok">Mulok</option>
+                  <option value="Keagamaan">Keagamaan</option>
                   <option value="Kejuruan / Produktif">Kejuruan / Produktif</option>
-                  <option value="Muatan Lokal">Muatan Lokal</option>
                 </select>
               </div>
-              <div class="col-4 col-md-2"><button type="submit" class="btn btn-theme w-100">Tambah</button></div>
+              <div class="col-6 col-md-3"><label class="small fw-bold">Kelas</label><input type="text" id="nm-kelas" class="form-control" placeholder="7 / 8 / 9 atau X / XI / XII"></div>
+              <div class="col-6 col-md-4"><label class="small fw-bold">Guru Pengampu</label><select id="nm-guru" class="form-select opt-guru"></select></div>
+              <div class="col-3 col-md-2"><label class="small fw-bold">Jam / Minggu</label><input type="number" id="nm-jp" class="form-control" min="1" max="40" value="2"></div>
+              <div class="col-3 col-md-3">
+                <label class="small fw-bold">Status Aktif</label>
+                <select id="nm-status" class="form-select">
+                  <option value="Aktif">Aktif</option>
+                  <option value="Non-Aktif">Non-Aktif</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-theme w-100 fw-bold"><i class="fas fa-plus-circle me-1"></i> Tambah Mapel</button>
+              </div>
             </form>
+          </div>
+        </div>
+
+        <div class="card-u">
+          <div class="card-h">
+            <span><i class="fas fa-list me-1"></i> Master Data Mata Pelajaran (<span class="unit-active-text">SMP</span>)</span>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-outline-success fw-bold" onclick="downloadMapelExcelTemplate()">
+                <i class="fas fa-file-excel me-1"></i> Download Template Excel
+              </button>
+              <button type="button" class="btn btn-sm btn-success fw-bold" onclick="triggerMapelExcelImport()">
+                <i class="fas fa-file-upload me-1"></i> Import Excel
+              </button>
+              <input type="file" id="inp-import-mapel-excel" class="hidden" accept=".xlsx,.xls" onchange="handleMapelExcelFileUpload(this)">
+            </div>
+          </div>
+          <div class="card-b">
+            <!-- PANEL PREVIEW IMPORT EXCEL MAPEL -->
+            <div id="mapel-excel-preview-panel" class="hidden mb-4 p-3 rounded-4 border border-success bg-success bg-opacity-10">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div>
+                  <h6 class="fw-bold text-success-emphasis mb-0"><i class="fas fa-table me-1"></i> Pratinjau Data Import Excel Mata Pelajaran (<span id="mapel-prev-unit">SMP</span>)</h6>
+                  <small class="text-muted" id="mapel-prev-summary">Memeriksa validasi baris...</small>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-sm btn-theme fw-bold px-3" onclick="confirmSaveImportedMapel()">
+                    <i class="fas fa-check-circle me-1"></i> Simpan Semua
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger fw-bold px-3" onclick="cancelMapelExcelPreview()">
+                    <i class="fas fa-times me-1"></i> Batal
+                  </button>
+                </div>
+              </div>
+              <div class="table-responsive bg-white rounded border" style="max-height: 300px;">
+                <table class="table table-bordered table-sm align-middle mb-0" id="tbl-preview-import-mapel">
+                  <thead class="table-light text-center small">
+                    <tr>
+                      <th>No</th>
+                      <th>Kode Mapel</th>
+                      <th>Nama Mata Pelajaran</th>
+                      <th>Kategori Mapel</th>
+                      <th>Kelas</th>
+                      <th>Guru Pengampu</th>
+                      <th>Jam Per Minggu</th>
+                      <th>Status Aktif</th>
+                      <th>Lembaga / Unit</th>
+                      <th>Status Validasi</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
             <div class="table-responsive border rounded">
               <table class="table table-bordered table-sm align-middle mb-0 table-theme" id="tbl-subjects">
-                <thead class="text-center"><tr><th>Kode</th><th>Nama Mata Pelajaran</th><th>Kelompok</th><th>Status</th><th>Aksi</th></tr></thead>
+                <thead class="text-center">
+                  <tr>
+                    <th>Kode Mapel</th>
+                    <th>Nama Mata Pelajaran</th>
+                    <th>Kategori Mapel</th>
+                    <th>Kelas</th>
+                    <th>Guru Pengampu</th>
+                    <th>Jam Per Minggu</th>
+                    <th>Status Aktif</th>
+                    <th>Lembaga / Unit</th>
+                    <th class="no-print">Aksi</th>
+                  </tr>
+                </thead>
                 <tbody></tbody>
               </table>
             </div>
@@ -2424,6 +2570,29 @@
                 </button>
               </div>
             </div>
+
+            <!-- Log Riwayat Pembersihan Data Transaksi -->
+            <div id="wipe-audit-log-box" class="mt-3 pt-3 border-top">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-bold text-secondary"><i class="fas fa-history me-1 text-danger"></i> Log Hapus Data Transaksi Unit (<span class="unit-active-text">SMP</span>)</span>
+                <span class="badge bg-light text-dark border" id="wipe-log-count-badge">0 Log</span>
+              </div>
+              <div class="table-responsive border rounded bg-white">
+                <table class="table table-bordered table-sm align-middle mb-0" id="tbl-wipe-audit-log">
+                  <thead class="table-light text-center small">
+                    <tr>
+                      <th>Tanggal &amp; Waktu</th>
+                      <th>Dihapus Oleh</th>
+                      <th>Unit Lembaga</th>
+                      <th>Data yang Dihapus</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td colspan="4" class="text-center text-muted small py-2">Belum ada riwayat pembersihan data transaksi pada unit ini.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2530,18 +2699,18 @@
       }
     },
     app_users: [
-      { id: 'U-100', email: 'admin@almubarok.sch.id', nama: 'Admin Lembaga', password: 'admin123', nip: '-', unit_id: 'ALL', role: 'Admin', mapel: '-', status: 'Aktif' },
-      { id: 'U-102', email: '', nama: 'Kepala SMP Al Mubarok', password: 'kepseksmp', nip: '197804122005011004', unit_id: 'SMP', role: 'Kepala Sekolah', mapel: '-', status: 'Aktif' },
-      { id: 'U-104', email: '', nama: 'Ust. Muhammad Ridwan, S.Pd.', password: 'smpq', nip: '199105142020121005', unit_id: 'SMP', role: 'Guru', mapel: 'Matematika, IPA', status: 'Aktif' },
-      { id: 'U-203', email: '', nama: 'Ir. Siti Nurhaliza, S.Kom.', password: 'smkq', nip: '199308202021042003', unit_id: 'SMK', role: 'Guru', mapel: 'Dasar Teknik Jaringan', status: 'Aktif' }
+      { id: 'U-100', email: 'admin@almubarok.sch.id', nama: 'Admin Lembaga', password: 'admin123', nip: 'ADM-001', unit_id: 'ALL', role: 'Admin', mapel: '-', kelas_wali: '-', no_hp: '081200000001', status: 'Aktif' },
+      { id: 'U-102', email: '', nama: 'Kepala SMP Al Mubarok', password: 'kepseksmp', nip: '197804122005011004', unit_id: 'SMP', role: 'Kepsek', mapel: '-', kelas_wali: '-', no_hp: '081200000002', status: 'Aktif' },
+      { id: 'U-104', email: '', nama: 'Ust. Muhammad Ridwan, S.Pd.', password: 'smpq', nip: '199105142020121005', unit_id: 'SMP', role: 'Wali Kelas', mapel: 'Matematika, IPA', kelas_wali: '7A', no_hp: '081234567890', status: 'Aktif' },
+      { id: 'U-203', email: '', nama: 'Ir. Siti Nurhaliza, S.Kom.', password: 'smkq', nip: '199308202021042003', unit_id: 'SMK', role: 'Wali Kelas', mapel: 'Dasar Teknik Jaringan', kelas_wali: 'X TKJ 1', no_hp: '081298765432', status: 'Aktif' }
     ],
     classes: [
       { id: 'C-1', unit_id: 'SMP', class_name: '7A', grade_level: '7', program: 'Reguler', status: 'Aktif' },
       { id: 'C-2', unit_id: 'SMK', class_name: 'X TKJ 1', grade_level: 'X', program: 'TKJ', status: 'Aktif' }
     ],
     subjects: [
-      { id: 'S-1', unit_id: 'SMP', subject_code: 'MTK', subject_name: 'Matematika', subject_group: 'Umum', status: 'Aktif' },
-      { id: 'S-2', unit_id: 'SMK', subject_code: 'DTJ', subject_name: 'Dasar Teknik Jaringan', subject_group: 'Kejuruan / Produktif', status: 'Aktif' }
+      { id: 'S-1', unit_id: 'SMP', subject_code: 'MTK-7', subject_name: 'Matematika', subject_group: 'Umum', class_level: '7', teacher_name: 'Ust. Muhammad Ridwan, S.Pd.', weekly_hours: 4, status: 'Aktif' },
+      { id: 'S-2', unit_id: 'SMK', subject_code: 'DTJ-X', subject_name: 'Dasar Teknik Jaringan', subject_group: 'Umum', class_level: 'X', teacher_name: 'Ir. Siti Nurhaliza, S.Kom.', weekly_hours: 6, status: 'Aktif' }
     ],
     students: [
       { id: 'ST-1', unit_id: 'SMP', nama_siswa: 'Ahmad Zaki Pratama', class_name: '7A', status: 'Aktif' },
@@ -2564,48 +2733,7 @@
     chat_messages: [
       { id: 'CH-1', unit_id: 'SMP', sender_id: 'U-102', sender_name: 'Kepala SMP Al Mubarok', sender_role: 'Kepala Sekolah', message: 'Assalamualaikum @Ust. Muhammad Ridwan, S.Pd. mohon rekap nilai UH 1 kelas 7A disiapkan ya.', tagged_user_ids: ['U-104'], tagged_user_names: ['Ust. Muhammad Ridwan, S.Pd.'], created_at: new Date().toISOString() }
     ],
-    sidebar_links: [
-      {
-        id: 'SL-1',
-        unit_id: 'ALL',
-        title: 'E-Rapor Kurikulum Merdeka',
-        description: 'Akademik & Rapor • Portal pengisian nilai rapor semester & cetak buku induk siswa',
-        url: 'https://erapor.kemdikbud.go.id',
-        icon: 'fa-laptop-code',
-        icon_image: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f766e'/%3E%3Ctext x='64' y='74' font-family='Arial' font-size='42' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EER%3C/text%3E%3C/svg%3E",
-        sort_order: 1
-      },
-      {
-        id: 'SL-2',
-        unit_id: 'ALL',
-        title: 'Portal Dapodik Sekolah',
-        description: 'Administrasi Data • Sinkronisasi data pokok peserta didik, PTK, dan rombongan belajar',
-        url: 'https://dapo.kemdikbud.go.id',
-        icon: 'fa-database',
-        icon_image: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%231d4ed8'/%3E%3Ctext x='64' y='74' font-family='Arial' font-size='42' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EDP%3C/text%3E%3C/svg%3E",
-        sort_order: 2
-      },
-      {
-        id: 'SL-3',
-        unit_id: 'ALL',
-        title: 'Google Drive Bank Soal & Modul',
-        description: 'Perangkat Ajar • Kumpulan modul ajar, LKPD, kisi-kisi, dan arsip soal ujian SMP/SMK Al Mubarok',
-        url: 'https://drive.google.com',
-        icon: 'fa-folder-open',
-        icon_image: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23d97706'/%3E%3Ctext x='64' y='74' font-family='Arial' font-size='42' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EGD%3C/text%3E%3C/svg%3E",
-        sort_order: 3
-      },
-      {
-        id: 'SL-4',
-        unit_id: 'ALL',
-        title: 'Portal CBT Ujian Sekolah',
-        description: 'Evaluasi & Ujian • Aplikasi ujian berbasis komputer dan pantauan token pengawas ruang',
-        url: 'https://cbt.almubarok.sch.id',
-        icon: 'fa-desktop',
-        icon_image: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%237c3aed'/%3E%3Ctext x='64' y='74' font-family='Arial' font-size='38' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ECBT%3C/text%3E%3C/svg%3E",
-        sort_order: 4
-      }
-    ]
+    sidebar_links: []
   } : null;
 
   // =========================================================================
@@ -3029,7 +3157,7 @@
           counseling: PREVIEW_DB.counseling.filter(c => c.unit_id === unit),
           announcements: PREVIEW_DB.announcements.filter(a => a.unit_id === unit || a.unit_id === 'ALL'),
           chatMessages: PREVIEW_DB.chat_messages.filter(m => m.unit_id === unit),
-          sidebarLinks: PREVIEW_DB.sidebar_links.filter(l => l.unit_id === unit || l.unit_id === 'ALL')
+          sidebarLinks: PREVIEW_DB.sidebar_links.filter(l => l.unit_id === unit)
         };
       } else if (supabase) {
         const [
@@ -3051,7 +3179,7 @@
           supabase.from('counseling').select('*').eq('unit_id', unit).order('date', { ascending: false }),
           supabase.from('announcements').select('*').in('unit_id', [unit, 'ALL']).order('created_at', { ascending: false }),
           supabase.from('chat_messages').select('*').eq('unit_id', unit).order('created_at', { ascending: true }),
-          supabase.from('sidebar_links').select('*').in('unit_id', [unit, 'ALL']).order('sort_order', { ascending: true })
+          supabase.from('sidebar_links').select('*').eq('unit_id', unit).order('sort_order', { ascending: true })
         ]);
 
         UNIT_BUNDLE = {
@@ -3583,56 +3711,19 @@
   // =========================================================================
   // 10. FITUR 3: HALAMAN TAUTAN SEKOLAH & UPLOAD IKON LINK OLEH ADMIN
   // =========================================================================
-  const DEFAULT_SAMPLE_LINKS = [
-    {
-      title: 'E-Rapor Kurikulum Merdeka',
-      description: 'Akademik & Rapor • Portal pengisian nilai rapor semester & cetak buku induk siswa',
-      url: 'https://erapor.kemdikbud.go.id',
-      icon: 'fa-laptop-code',
-      icon_image: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f766e'/%3E%3Ctext x='64' y='74' font-family='Arial' font-size='42' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EER%3C/text%3E%3C/svg%3E",
-      unit_id: 'ALL',
-      sort_order: 1
-    },
-    {
-      title: 'Portal Dapodik Sekolah',
-      description: 'Administrasi Data • Sinkronisasi data pokok peserta didik, PTK, dan rombongan belajar',
-      url: 'https://dapo.kemdikbud.go.id',
-      icon: 'fa-database',
-      icon_image: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%231d4ed8'/%3E%3Ctext x='64' y='74' font-family='Arial' font-size='42' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EDP%3C/text%3E%3C/svg%3E",
-      unit_id: 'ALL',
-      sort_order: 2
-    },
-    {
-      title: 'Google Drive Bank Soal & Modul',
-      description: 'Perangkat Ajar • Kumpulan modul ajar, LKPD, kisi-kisi, dan arsip soal ujian SMP/SMK Al Mubarok',
-      url: 'https://drive.google.com',
-      icon: 'fa-folder-open',
-      icon_image: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23d97706'/%3E%3Ctext x='64' y='74' font-family='Arial' font-size='42' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EGD%3C/text%3E%3C/svg%3E",
-      unit_id: 'ALL',
-      sort_order: 3
-    },
-    {
-      title: 'Portal CBT Ujian Sekolah',
-      description: 'Evaluasi & Ujian • Aplikasi ujian berbasis komputer dan pantauan token pengawas ruang',
-      url: 'https://cbt.almubarok.sch.id',
-      icon: 'fa-desktop',
-      icon_image: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%237c3aed'/%3E%3Ctext x='64' y='74' font-family='Arial' font-size='38' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ECBT%3C/text%3E%3C/svg%3E",
-      unit_id: 'ALL',
-      sort_order: 4
-    }
-  ];
-
   function updateSidebarTautanBadge() {
-    const dbLinks = UNIT_BUNDLE?.sidebarLinks || [];
-    const count = dbLinks.length > 0 ? dbLinks.length : DEFAULT_SAMPLE_LINKS.length;
+    const unit = SESSION?.activeUnit || 'SMP';
+    const dbLinks = (UNIT_BUNDLE?.sidebarLinks || []).filter(l => l.unit_id === unit);
     const badgeEl = document.getElementById('sb-tautan-count');
-    if (badgeEl) badgeEl.innerText = count;
+    if (badgeEl) badgeEl.innerText = dbLinks.length;
   }
 
   window.focusAdminTautanForm = function () {
     const card = document.getElementById('admin-tautan-editor-card');
     if (card) {
       card.classList.remove('hidden');
+      const unitDisp = document.getElementById('sl-unit-display');
+      if (unitDisp) unitDisp.value = SESSION?.activeUnit || 'SMP';
       card.scrollIntoView({ behavior: 'smooth' });
       document.getElementById('sl-title')?.focus();
     }
@@ -3646,30 +3737,6 @@
     document.execCommand('copy');
     document.body.removeChild(tmp);
     showTopToast('Alamat tautan berhasil disalin ke clipboard');
-  };
-
-  window.seedSampleTautanData = async function () {
-    if (SESSION.role !== 'Admin') return;
-    showLoader();
-    try {
-      if (IS_PREVIEW) {
-        DEFAULT_SAMPLE_LINKS.forEach((item, idx) => {
-          if (!PREVIEW_DB.sidebar_links.some(x => x.title === item.title)) {
-            PREVIEW_DB.sidebar_links.push({ id: 'SL-SAMPLE-' + Date.now() + idx, ...item });
-          }
-        });
-      } else if (supabase) {
-        const { error } = await supabase.from('sidebar_links').insert(DEFAULT_SAMPLE_LINKS);
-        if (error) throw error;
-      }
-      await refreshUnitBundle(true);
-      renderTautanView();
-      showTopToast('4 contoh sampel tautan berhasil ditambahkan');
-    } catch (err) {
-      showTopToast('Gagal memuat sampel: ' + (err.message || 'Cek koneksi'), 'error');
-    } finally {
-      hideLoader();
-    }
   };
 
   window.handleLinkIconUpload = function (inputEl) {
@@ -3733,15 +3800,21 @@
     if (SESSION.role !== 'Admin') return;
     const editId = document.getElementById('sl-id').value.trim();
     const title = document.getElementById('sl-title').value.trim();
-    const unit_id = document.getElementById('sl-unit').value;
-    const url = document.getElementById('sl-url').value.trim();
+    let url = document.getElementById('sl-url').value.trim();
     const description = document.getElementById('sl-desc').value.trim();
+    const activeUnit = SESSION.activeUnit;
 
-    if (!title || !url) return showTopToast('Judul tautan dan URL wajib diisi', 'error');
+    if (!title || !url) {
+      return showTopToast('Judul dan Link wajib diisi', 'error');
+    }
+
+    if (!/^https?:\/\//i.test(url)) {
+      url = 'https://' + url;
+    }
 
     const payload = {
       title,
-      unit_id,
+      unit_id: activeUnit,
       url,
       description,
       icon: 'fa-link',
@@ -3753,14 +3826,14 @@
     try {
       if (IS_PREVIEW) {
         if (editId) {
-          const idx = PREVIEW_DB.sidebar_links.findIndex(x => x.id === editId);
+          const idx = PREVIEW_DB.sidebar_links.findIndex(x => String(x.id) === String(editId) && x.unit_id === activeUnit);
           if (idx !== -1) PREVIEW_DB.sidebar_links[idx] = { ...PREVIEW_DB.sidebar_links[idx], ...payload };
         } else {
-          PREVIEW_DB.sidebar_links.push({ id: 'SL-' + Date.now(), ...payload });
+          PREVIEW_DB.sidebar_links.push({ id: 'SL-' + Date.now() + '-' + Math.floor(Math.random() * 1000), ...payload });
         }
       } else if (supabase) {
         if (editId) {
-          const { error } = await supabase.from('sidebar_links').update(payload).eq('id', editId);
+          const { error } = await supabase.from('sidebar_links').update(payload).eq('id', editId).eq('unit_id', activeUnit);
           if (error) throw error;
         } else {
           const { error } = await supabase.from('sidebar_links').insert([payload]);
@@ -3781,12 +3854,13 @@
 
   window.editSidebarLinkItem = function (id) {
     if (SESSION.role !== 'Admin') return;
-    const item = (UNIT_BUNDLE?.sidebarLinks || []).find(x => x.id === id);
+    const item = (UNIT_BUNDLE?.sidebarLinks || []).find(x => String(x.id) === String(id));
     if (!item) return;
 
     document.getElementById('sl-id').value = item.id;
     document.getElementById('sl-title').value = item.title || '';
-    document.getElementById('sl-unit').value = item.unit_id || 'ALL';
+    const unitDisp = document.getElementById('sl-unit-display');
+    if (unitDisp) unitDisp.value = SESSION.activeUnit;
     document.getElementById('sl-url').value = item.url || '';
     document.getElementById('sl-desc').value = item.description || '';
     TEMP_LINK_ICON_DATA = item.icon_image || '';
@@ -3801,7 +3875,8 @@
   window.resetSidebarLinkForm = function () {
     document.getElementById('sl-id').value = '';
     document.getElementById('sl-title').value = '';
-    document.getElementById('sl-unit').value = 'ALL';
+    const unitDisp = document.getElementById('sl-unit-display');
+    if (unitDisp) unitDisp.value = SESSION?.activeUnit || 'SMP';
     document.getElementById('sl-url').value = '';
     document.getElementById('sl-desc').value = '';
     TEMP_LINK_ICON_DATA = '';
@@ -3814,72 +3889,88 @@
     document.getElementById('btn-cancel-sl').classList.add('hidden');
   };
 
-  window.deleteSidebarLinkItem = async function (id) {
+  window.deleteSidebarLinkItem = async function (id, event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     if (SESSION.role !== 'Admin') return;
+    if (!id) return showTopToast('ID tautan tidak valid', 'error');
+
     const c = await Swal.fire({
       title: 'Hapus Tautan Ini?',
+      text: 'Tautan yang dihapus akan hilang dari daftar tautan unit ini.',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#dc2626',
+      cancelButtonText: 'Batal',
       confirmButtonText: 'Ya, Hapus'
     });
     if (!c.isConfirmed) return;
 
-    if (IS_PREVIEW) {
-      PREVIEW_DB.sidebar_links = PREVIEW_DB.sidebar_links.filter(x => x.id !== id);
+    const activeUnit = SESSION.activeUnit;
+    showLoader();
+    try {
+      if (IS_PREVIEW) {
+        PREVIEW_DB.sidebar_links = PREVIEW_DB.sidebar_links.filter(
+          x => !(String(x.id) === String(id) && x.unit_id === activeUnit)
+        );
+      } else if (supabase) {
+        const { error } = await supabase
+          .from('sidebar_links')
+          .delete()
+          .eq('id', id)
+          .eq('unit_id', activeUnit);
+        if (error) throw error;
+      }
+
+      if (UNIT_BUNDLE && Array.isArray(UNIT_BUNDLE.sidebarLinks)) {
+        UNIT_BUNDLE.sidebarLinks = UNIT_BUNDLE.sidebarLinks.filter(x => String(x.id) !== String(id));
+      }
+
       await refreshUnitBundle(true);
-    } else if (supabase) {
-      await supabase.from('sidebar_links').delete().eq('id', id);
-      await refreshUnitBundle(true);
+      renderTautanView();
+      showTopToast('Tautan berhasil dihapus');
+    } catch (err) {
+      showTopToast('Gagal menghapus tautan: ' + (err.message || 'Cek koneksi'), 'error');
+    } finally {
+      hideLoader();
     }
-    renderTautanView();
-    showTopToast('Tautan berhasil dihapus');
   };
 
   window.renderTautanView = function () {
     const grid = document.getElementById('tautan-cards-grid');
     if (!grid) return;
 
+    const activeUnit = SESSION?.activeUnit || 'SMP';
+    const unitDisp = document.getElementById('sl-unit-display');
+    if (unitDisp) unitDisp.value = activeUnit;
+
     const q = (document.getElementById('filter-tautan-q')?.value || '').toLowerCase();
     const isAdmin = SESSION.role === 'Admin';
-    const dbLinks = UNIT_BUNDLE?.sidebarLinks || [];
-    const isUsingSampleFallback = dbLinks.length === 0;
-    const sourceLinks = isUsingSampleFallback
-      ? DEFAULT_SAMPLE_LINKS.map((s, idx) => ({ id: 'SAMPLE-' + idx, isSample: true, ...s }))
-      : dbLinks;
+    const unitLinks = (UNIT_BUNDLE?.sidebarLinks || []).filter(l => l.unit_id === activeUnit);
 
-    const filtered = sourceLinks.filter(l =>
+    const filtered = unitLinks.filter(l =>
       !q || `${l.title} ${l.description || ''} ${l.url}`.toLowerCase().includes(q)
     );
 
     const badgeTotal = document.getElementById('tautan-total-badge');
     if (badgeTotal) {
-      badgeTotal.innerText = isUsingSampleFallback
-        ? `${filtered.length} Contoh Sampel`
-        : `${filtered.length} Tautan`;
+      badgeTotal.innerText = `${filtered.length} Tautan`;
     }
 
     if (filtered.length === 0) {
-      grid.innerHTML = '<div class="col-12 text-center text-muted py-5">Tidak ada tautan yang cocok dengan kata kunci pencarian.</div>';
+      grid.innerHTML = `<div class="col-12 text-center text-muted py-5">Belum ada tautan yang ditambahkan oleh Admin untuk unit ${activeUnit}.</div>`;
       return;
     }
 
-    const bannerInfo = isUsingSampleFallback
-      ? `<div class="col-12">
-          <div class="alert alert-info border-0 bg-info-subtle text-info-emphasis small py-2 px-3 mb-1 d-flex align-items-center justify-content-between flex-wrap gap-2 rounded-3">
-            <span><i class="fas fa-info-circle me-1"></i> Menampilkan <strong>contoh sampel tautan sekolah</strong>. ${isAdmin ? 'Anda dapat langsung menyimpan contoh ini ke database atau menambahkan tautan kustom Anda sendiri.' : 'Admin dapat menambahkan tautan resmi sekolah lainnya kapan saja.'}</span>
-            ${isAdmin ? '<button type="button" class="btn btn-sm btn-primary fw-bold" onclick="seedSampleTautanData()"><i class="fas fa-cloud-upload-alt me-1"></i> Simpan Sampel ke Database</button>' : ''}
-          </div>
-        </div>`
-      : '';
-
-    grid.innerHTML = bannerInfo + filtered.map(l => {
+    grid.innerHTML = filtered.map(l => {
+      const safeId = String(l.id).replace(/'/g, "\\'");
+      const safeUrl = String(l.url || '').replace(/'/g, "\\'");
       const iconHtml = l.icon_image
         ? `<img src="${l.icon_image}" alt="${l.title}">`
         : `<i class="fas ${l.icon || 'fa-link'}"></i>`;
-      const unitBadge = l.unit_id === 'ALL'
-        ? '<span class="badge bg-success-subtle text-success border">SEMUA UNIT</span>'
-        : `<span class="badge bg-primary-subtle text-primary border">UNIT ${l.unit_id}</span>`;
+      const unitBadge = `<span class="badge bg-primary-subtle text-primary border">UNIT ${l.unit_id || activeUnit}</span>`;
 
       let domainLabel = l.url;
       try { domainLabel = new URL(l.url).hostname; } catch (e) {}
@@ -3893,22 +3984,22 @@
                 <div class="min-w-0 flex-grow-1">
                   <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
                     ${unitBadge}
-                    ${isAdmin && !l.isSample ? `
+                    ${isAdmin ? `
                       <div class="d-flex gap-1">
-                        <button type="button" class="btn btn-xs btn-outline-warning py-0 px-2" onclick="editSidebarLinkItem('${l.id}')" title="Edit Tautan"><i class="fas fa-edit"></i></button>
-                        <button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteSidebarLinkItem('${l.id}')" title="Hapus Tautan"><i class="fas fa-trash"></i></button>
+                        <button type="button" class="btn btn-xs btn-outline-warning py-0 px-2" onclick="editSidebarLinkItem('${safeId}')" title="Edit Tautan"><i class="fas fa-edit"></i></button>
+                        <button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteSidebarLinkItem('${safeId}', event)" title="Hapus Tautan"><i class="fas fa-trash"></i></button>
                       </div>
-                    ` : (l.isSample ? '<span class="badge bg-warning-subtle text-warning-emphasis border" style="font-size:0.65rem;">SAMPEL</span>' : '')}
+                    ` : ''}
                   </div>
                   <h6 class="fw-bold text-dark mb-1">${l.title}</h6>
-                  <p class="small text-muted mb-0" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${l.description || 'Tautan Portal Resmi Sekolah'}</p>
+                  <p class="small text-muted mb-0" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${l.description || 'Tautan Portal Sekolah'}</p>
                 </div>
               </div>
             </div>
             <div class="pt-2 border-top d-flex align-items-center justify-content-between gap-2">
               <small class="text-muted text-truncate" style="max-width: 45%;" title="${l.url}"><i class="fas fa-globe me-1"></i>${domainLabel}</small>
               <div class="d-flex gap-1 flex-shrink-0">
-                <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 fw-semibold" onclick="copyTautanUrl('${l.url}')" title="Salin Link">
+                <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 fw-semibold" onclick="copyTautanUrl('${safeUrl}')" title="Salin Link">
                   <i class="fas fa-copy"></i>
                 </button>
                 <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-theme rounded-pill px-3 fw-bold">
@@ -3951,6 +4042,9 @@
     ['chat-unit-label', 'ann-unit-label', 'tautan-unit-label', 'jurnal-unit-tag', 'rekap-unit-badge', 'cfg-unit-title'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.innerText = unit;
+    });
+    document.querySelectorAll('.unit-active-text').forEach(el => {
+      el.innerText = unit;
     });
 
     if (window.innerWidth < 992) toggleSidebar(false);
@@ -4017,12 +4111,18 @@
     const chats = (UNIT_BUNDLE.chatMessages || []).slice(-3).reverse();
     document.getElementById('dash-chat-list').innerHTML = chats.length === 0
       ? '<div class="text-center text-muted small py-3">Belum ada pesan chat.</div>'
-      : chats.map(c => `
-        <div class="p-2 border-bottom" style="cursor:pointer;" onclick="nav('chat')">
-          <div class="fw-bold small text-primary">${c.sender_name} <span class="text-muted fw-normal">(${c.sender_role})</span></div>
-          <div class="small text-dark text-truncate">${c.message}</div>
-        </div>
-      `).join('');
+      : chats.map(c => {
+        const dt = c.created_at ? new Date(c.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+        return `
+          <div class="p-2 border-bottom" style="cursor:pointer;" onclick="nav('chat')">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+              <div class="fw-bold small text-primary">${c.sender_name} <span class="badge bg-light text-secondary border">${c.sender_role}</span></div>
+              <small class="text-muted">${dt}</small>
+            </div>
+            <div class="small text-dark text-truncate">${c.message}</div>
+          </div>
+        `;
+      }).join('');
   }
 
   // =========================================================================
@@ -4570,16 +4670,195 @@
   // =========================================================================
   // 15. MASTER DATA (USER, KELAS, SISWA, MAPEL), REKAP & PENGATURAN KOP
   // =========================================================================
+  let PENDING_IMPORT_USERS = [];
+  let PENDING_IMPORT_MAPEL = [];
+
+  window.submitOwnPassword = async function () {
+    const oldPass = document.getElementById('cp-old').value.trim();
+    const newPass = document.getElementById('cp-new').value.trim();
+    if (!oldPass || !newPass) return showTopToast('Password lama dan baru wajib diisi', 'error');
+
+    const user = (UNIT_BUNDLE?.teachers || []).find(u => u.id === SESSION.user_id);
+    if (user && user.password && user.password !== oldPass) {
+      return showTopToast('Password lama tidak sesuai', 'error');
+    }
+
+    if (IS_PREVIEW) {
+      const idx = PREVIEW_DB.app_users.findIndex(u => u.id === SESSION.user_id);
+      if (idx !== -1) PREVIEW_DB.app_users[idx].password = newPass;
+    } else if (supabase) {
+      const { error } = await supabase.from('app_users').update({ password: newPass }).eq('id', SESSION.user_id);
+      if (error) return showTopToast('Gagal mengubah password: ' + error.message, 'error');
+    }
+
+    await refreshUnitBundle(true);
+    document.getElementById('cp-old').value = '';
+    document.getElementById('cp-new').value = '';
+    showTopToast('Password Anda berhasil diperbarui');
+  };
+
+  window.setupMasterKelasForm = function () {
+    const selTingkat = document.getElementById('nc-tingkat');
+    if (selTingkat) {
+      const levels = SESSION.activeUnit === 'SMK' ? ['X', 'XI', 'XII'] : ['7', '8', '9'];
+      selTingkat.innerHTML = levels.map(l => `<option value="${l}">Kelas ${l}</option>`).join('');
+    }
+    const selNaikTujuan = document.getElementById('naik-tujuan');
+    if (selNaikTujuan) {
+      const classes = (UNIT_BUNDLE?.classes || []).filter(c => c.status !== 'Nonaktif');
+      selNaikTujuan.innerHTML = classes.map(c => `<option value="${c.class_name}">${c.class_name}</option>`).join('') +
+        `<option value="Lulus">Lulus / Alumni</option>`;
+    }
+    renderClassesList();
+    renderMasterSiswaTable();
+  };
+
+  window.addClass = async function () {
+    const payload = {
+      unit_id: SESSION.activeUnit,
+      grade_level: document.getElementById('nc-tingkat').value,
+      class_name: document.getElementById('nc-nama').value.trim(),
+      program: document.getElementById('nc-program').value.trim() || 'Reguler',
+      status: 'Aktif'
+    };
+    if (!payload.class_name) return;
+    if (IS_PREVIEW) PREVIEW_DB.classes.push({ id: 'C-' + Date.now(), ...payload });
+    else if (supabase) await supabase.from('classes').insert([payload]);
+    document.getElementById('nc-nama').value = '';
+    document.getElementById('nc-program').value = '';
+    await refreshUnitBundle(true);
+    populateAllDropdowns();
+    setupMasterKelasForm();
+    showTopToast('Kelas baru ditambahkan');
+  };
+
+  window.deleteClassItem = async function (id) {
+    if (IS_PREVIEW) PREVIEW_DB.classes = PREVIEW_DB.classes.filter(c => c.id !== id);
+    else if (supabase) await supabase.from('classes').delete().eq('id', id);
+    await refreshUnitBundle(true);
+    populateAllDropdowns();
+    setupMasterKelasForm();
+    showTopToast('Kelas dihapus');
+  };
+
+  function renderClassesList() {
+    const ul = document.getElementById('list-kelas-unit');
+    if (!ul) return;
+    const classes = UNIT_BUNDLE?.classes || [];
+    ul.innerHTML = classes.length === 0
+      ? '<li class="list-group-item text-center text-muted small">Belum ada data kelas.</li>'
+      : classes.map(c => `
+        <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+          <div><span class="fw-bold">${c.class_name}</span> <small class="text-muted">(${c.program || 'Reguler'})</small></div>
+          <button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteClassItem('${c.id}')"><i class="fas fa-trash"></i></button>
+        </li>
+      `).join('');
+  }
+
+  window.addSingleStudent = async function () {
+    const nama_siswa = document.getElementById('st-single-nama').value.trim();
+    const class_name = document.getElementById('st-single-kelas').value;
+    if (!nama_siswa || !class_name) return showTopToast('Nama siswa dan kelas wajib diisi', 'error');
+
+    const payload = { unit_id: SESSION.activeUnit, nama_siswa, class_name, status: 'Aktif' };
+    if (IS_PREVIEW) PREVIEW_DB.students.push({ id: 'ST-' + Date.now(), ...payload });
+    else if (supabase) await supabase.from('students').insert([payload]);
+    document.getElementById('st-single-nama').value = '';
+    await refreshUnitBundle(true);
+    renderMasterSiswaTable();
+    showTopToast('Siswa berhasil ditambahkan');
+  };
+
+  window.importSiswaMassal = async function () {
+    const raw = document.getElementById('imp-siswa-text').value;
+    const class_name = document.getElementById('imp-siswa-kelas').value;
+    const names = raw.split('\n').map(s => s.trim()).filter(Boolean);
+    if (!class_name || names.length === 0) return showTopToast('Pilih kelas tujuan dan masukkan daftar nama siswa', 'error');
+
+    const rows = names.map((nama_siswa, idx) => ({
+      unit_id: SESSION.activeUnit,
+      nama_siswa,
+      class_name,
+      status: 'Aktif',
+      ...(IS_PREVIEW ? { id: 'ST-' + Date.now() + '-' + idx } : {})
+    }));
+
+    if (IS_PREVIEW) PREVIEW_DB.students.push(...rows);
+    else if (supabase) await supabase.from('students').insert(rows);
+    document.getElementById('imp-siswa-text').value = '';
+    await refreshUnitBundle(true);
+    renderMasterSiswaTable();
+    showTopToast(`${rows.length} siswa berhasil diimpor ke kelas ${class_name}`);
+  };
+
+  window.prosesNaikKelas = async function () {
+    const asal = document.getElementById('naik-asal').value;
+    const tujuan = document.getElementById('naik-tujuan').value;
+    if (!asal || !tujuan || asal === tujuan) return showTopToast('Pilih kelas asal dan tujuan yang berbeda', 'error');
+
+    const isLulus = tujuan === 'Lulus';
+    if (IS_PREVIEW) {
+      PREVIEW_DB.students.forEach(s => {
+        if (s.unit_id === SESSION.activeUnit && s.class_name === asal) {
+          if (isLulus) s.status = 'Lulus';
+          else s.class_name = tujuan;
+        }
+      });
+    } else if (supabase) {
+      const updateObj = isLulus ? { status: 'Lulus' } : { class_name: tujuan };
+      await supabase.from('students').update(updateObj).eq('unit_id', SESSION.activeUnit).eq('class_name', asal);
+    }
+    await refreshUnitBundle(true);
+    renderMasterSiswaTable();
+    showTopToast(`Proses kenaikan kelas dari ${asal} ke ${tujuan} selesai`);
+  };
+
+  window.deleteStudentItem = async function (id) {
+    if (IS_PREVIEW) PREVIEW_DB.students = PREVIEW_DB.students.filter(s => s.id !== id);
+    else if (supabase) await supabase.from('students').delete().eq('id', id);
+    await refreshUnitBundle(true);
+    renderMasterSiswaTable();
+    showTopToast('Data siswa dihapus');
+  };
+
+  window.renderMasterSiswaTable = function () {
+    const tbody = document.querySelector('#tbl-master-siswa tbody');
+    if (!tbody) return;
+    const kls = document.getElementById('filter-master-siswa-kelas')?.value || 'ALL';
+    const q = (document.getElementById('filter-master-siswa-q')?.value || '').toLowerCase();
+    const students = (UNIT_BUNDLE?.students || []).filter(s => {
+      if (kls !== 'ALL' && s.class_name !== kls) return false;
+      if (q && !s.nama_siswa.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const lbl = document.getElementById('total-siswa-unit-label');
+    if (lbl) lbl.innerText = students.length;
+
+    tbody.innerHTML = students.length === 0
+      ? '<tr><td colspan="5" class="text-center text-muted py-3">Belum ada data siswa.</td></tr>'
+      : students.map((s, idx) => `
+        <tr>
+          <td class="text-center">${idx + 1}</td>
+          <td class="fw-semibold">${s.nama_siswa}</td>
+          <td class="text-center">${s.class_name}</td>
+          <td class="text-center"><span class="badge ${s.status === 'Lulus' ? 'bg-secondary' : 'bg-success'}">${s.status || 'Aktif'}</span></td>
+          <td class="text-center"><button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteStudentItem('${s.id}')"><i class="fas fa-trash"></i></button></td>
+        </tr>
+      `).join('');
+  };
+
   window.saveUserRecord = async function () {
     const id = document.getElementById('nu-id').value;
     const payload = {
       unit_id: SESSION.activeUnit,
       nama: document.getElementById('nu-nama').value.trim(),
-      role: document.getElementById('nu-role').value,
-      password: document.getElementById('nu-pass').value.trim(),
       nip: document.getElementById('nu-nip').value.trim() || '-',
       mapel: document.getElementById('nu-mapel').value.trim() || '-',
-      status: 'Aktif'
+      kelas_wali: document.getElementById('nu-kelas-wali')?.value.trim() || '-',
+      role: document.getElementById('nu-role').value,
+      password: document.getElementById('nu-pass').value.trim() || '12345',
+      no_hp: document.getElementById('nu-hp')?.value.trim() || '-',
+      status: document.getElementById('nu-status')?.value || 'Aktif'
     };
     if (IS_PREVIEW) {
       if (id) {
@@ -4603,19 +4882,28 @@
     if (!u) return;
     document.getElementById('nu-id').value = u.id;
     document.getElementById('nu-nama').value = u.nama;
-    document.getElementById('nu-role').value = u.role;
-    document.getElementById('nu-pass').value = u.password || '';
     document.getElementById('nu-nip').value = u.nip || '';
     document.getElementById('nu-mapel').value = u.mapel || '';
+    if (document.getElementById('nu-kelas-wali')) document.getElementById('nu-kelas-wali').value = u.kelas_wali || '';
+    document.getElementById('nu-role').value = u.role;
+    document.getElementById('nu-pass').value = u.password || '';
+    if (document.getElementById('nu-hp')) document.getElementById('nu-hp').value = u.no_hp || '';
+    if (document.getElementById('nu-status')) document.getElementById('nu-status').value = u.status || 'Aktif';
+    document.getElementById('user-form-mode').innerText = 'Mode Edit Pengguna';
     document.getElementById('btn-cancel-edit-user').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   window.resetUserForm = function () {
     document.getElementById('nu-id').value = '';
     document.getElementById('nu-nama').value = '';
-    document.getElementById('nu-pass').value = '';
     document.getElementById('nu-nip').value = '';
     document.getElementById('nu-mapel').value = '';
+    if (document.getElementById('nu-kelas-wali')) document.getElementById('nu-kelas-wali').value = '';
+    document.getElementById('nu-pass').value = '';
+    if (document.getElementById('nu-hp')) document.getElementById('nu-hp').value = '';
+    if (document.getElementById('nu-status')) document.getElementById('nu-status').value = 'Aktif';
+    document.getElementById('user-form-mode').innerText = 'Mode Tambah';
     document.getElementById('btn-cancel-edit-user').classList.add('hidden');
   };
 
@@ -4624,178 +4912,315 @@
     else if (supabase) await supabase.from('app_users').delete().eq('id', id);
     await refreshUnitBundle(true);
     renderUsersTable();
+    showTopToast('Pengguna dihapus');
   };
 
   window.renderUsersTable = function () {
     const tbody = document.querySelector('#tbl-users tbody');
     if (!tbody) return;
-    const users = UNIT_BUNDLE?.teachers || [];
-    tbody.innerHTML = users.map(u => `
-      <tr>
-        <td class="fw-bold">${u.nama}</td>
-        <td class="text-center">${u.role}</td>
-        <td>${u.mapel || '-'}</td>
-        <td class="text-center"><span class="badge bg-success">${u.status}</span></td>
-        <td>${u.nip || '-'}</td>
-        <td><code>${u.password || '******'}</code></td>
-        <td class="text-center">
-          <button class="btn btn-xs btn-outline-warning py-0 px-2" onclick="editUserItem('${u.id}')"><i class="fas fa-edit"></i></button>
-          <button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteUserItem('${u.id}')"><i class="fas fa-trash"></i></button>
-        </td>
-      </tr>
-    `).join('');
+    const unit = SESSION.activeUnit;
+    const users = (UNIT_BUNDLE?.teachers || []).filter(u => u.unit_id === unit || u.unit_id === 'ALL');
+    if (users.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-3">Belum ada data pengguna pada unit ${unit}.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = users.map(u => {
+      const isAktif = (u.status || 'Aktif').toLowerCase() === 'aktif';
+      return `
+        <tr>
+          <td class="fw-bold">${u.nama}</td>
+          <td class="text-center">${u.nip || '-'}</td>
+          <td>${u.mapel || '-'}</td>
+          <td class="text-center">${u.kelas_wali || '-'}</td>
+          <td class="text-center"><span class="badge bg-light text-dark border">${u.role}</span></td>
+          <td class="text-center"><code>${u.password || '12345'}</code></td>
+          <td class="text-center">${u.no_hp || '-'}</td>
+          <td class="text-center"><span class="badge ${isAktif ? 'bg-success' : 'bg-secondary'}">${u.status || 'Aktif'}</span></td>
+          <td class="text-center fw-bold">${u.unit_id || unit}</td>
+          <td class="text-center no-print text-nowrap">
+            <button class="btn btn-xs btn-outline-warning py-0 px-2" onclick="editUserItem('${u.id}')"><i class="fas fa-edit"></i></button>
+            <button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteUserItem('${u.id}')"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>
+      `;
+    }).join('');
   };
 
-  window.submitOwnPassword = async function () {
-    const oldP = document.getElementById('cp-old').value;
-    const newP = document.getElementById('cp-new').value;
-    if (!oldP || !newP) return;
-    if (IS_PREVIEW) {
-      const u = PREVIEW_DB.app_users.find(x => x.id === SESSION.user_id);
-      if (u && u.password !== oldP) return showTopToast('Password lama tidak sesuai', 'error');
-      if (u) u.password = newP;
-    } else if (supabase) {
-      await supabase.from('app_users').update({ password: newP }).eq('id', SESSION.user_id);
-    }
-    document.getElementById('cp-old').value = '';
-    document.getElementById('cp-new').value = '';
-    showTopToast('Password berhasil diperbarui');
+  // --- EXCEL TEMPLATE & IMPORT MASSAL: MANAJEMEN USER & PASSWORD ---
+  window.downloadUserExcelTemplate = function () {
+    if (!window.XLSX) return showTopToast('Library Excel belum siap, segarkan halaman', 'error');
+    const unit = SESSION.activeUnit;
+    const headers = [
+      'Nama Lengkap',
+      'NIP / ID Guru',
+      'Mata Pelajaran',
+      'Kelas Wali / Kelas yang Diampu',
+      'Role / Jabatan',
+      'Password',
+      'No. HP / WhatsApp',
+      'Status Aktif',
+      'Lembaga / Unit'
+    ];
+
+    const sampleRows = unit === 'SMK'
+      ? [
+          ['Drs. Hendra Wijaya, M.Kom.', '198503122010011008', 'Produktif TKJ, Sistem Komputer', 'X TKJ 1', 'Wali Kelas', '12345', '081234567801', 'Aktif', 'SMK'],
+          ['Nurul Hidayah, S.Pd.', '199207192019032011', 'Bahasa Inggris', 'XI AKL 1', 'Guru', '12345', '081234567802', 'Aktif', 'SMK']
+        ]
+      : [
+          ['Ahmad Fauzi, S.Pd.I.', '198804152014021003', 'Pendidikan Agama Islam', '7A', 'Wali Kelas', '12345', '081234567811', 'Aktif', 'SMP'],
+          ['Siti Rahmawati, S.Si.', '199411222020122009', 'Ilmu Pengetahuan Alam', '8B', 'Guru', '12345', '081234567812', 'Aktif', 'SMP']
+        ];
+
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
+    ws['!cols'] = [
+      { wch: 28 }, { wch: 22 }, { wch: 28 }, { wch: 28 },
+      { wch: 20 }, { wch: 15 }, { wch: 18 }, { wch: 15 }, { wch: 16 }
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, `Template_User_${unit}`);
+    XLSX.writeFile(wb, `Template_Import_User_${unit}_AlMubarok.xlsx`);
+    showTopToast(`Template Excel User unit ${unit} berhasil diunduh`);
   };
 
-  function setupMasterKelasForm() {
-    const tingkatSel = document.getElementById('nc-tingkat');
-    if (tingkatSel) {
-      tingkatSel.innerHTML = SESSION.activeUnit === 'SMK'
-        ? '<option value="X">Kelas X</option><option value="XI">Kelas XI</option><option value="XII">Kelas XII</option>'
-        : '<option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option>';
+  window.triggerUserExcelImport = function () {
+    const inp = document.getElementById('inp-import-user-excel');
+    if (inp) {
+      inp.value = '';
+      inp.click();
     }
-    const list = document.getElementById('list-kelas-unit');
-    const classes = UNIT_BUNDLE?.classes || [];
-    if (list) {
-      list.innerHTML = classes.map(c => `
-        <li class="list-group-item d-flex justify-content-between align-items-center">
-          <span><strong>${c.class_name}</strong> <small class="text-muted">(${c.program || 'Reguler'})</small></span>
-          <button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteClassItem('${c.id}')"><i class="fas fa-trash"></i></button>
-        </li>
-      `).join('');
+  };
+
+  window.handleUserExcelFileUpload = function (inputEl) {
+    const file = inputEl.files?.[0];
+    if (!file) return;
+    if (!window.XLSX) return showTopToast('Library Excel belum siap', 'error');
+
+    const activeUnit = SESSION.activeUnit;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+        if (rows.length < 2) {
+          showTopToast('File Excel kosong atau tidak memiliki baris data di bawah header', 'error');
+          return;
+        }
+
+        const existingUsers = (UNIT_BUNDLE?.teachers || []).filter(u => u.unit_id === activeUnit || u.unit_id === 'ALL');
+        PENDING_IMPORT_USERS = [];
+        let skippedInvalidCount = 0;
+
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const isAllEmpty = !r || r.every(cell => String(cell || '').trim() === '');
+          if (isAllEmpty) continue;
+
+          const nama = String(r[0] || '').trim();
+          const nip = String(r[1] || '').trim();
+          const mapel = String(r[2] || '').trim() || '-';
+          const kelas_wali = String(r[3] || '').trim() || '-';
+          let role = String(r[4] || '').trim() || 'Guru';
+          const rawPass = String(r[5] || '').trim();
+          const password = rawPass !== '' ? rawPass : '12345';
+          const no_hp = String(r[6] || '').trim() || '-';
+          const rawStatus = String(r[7] || '').trim();
+          const status = rawStatus.toLowerCase().includes('non') ? 'Non-Aktif' : 'Aktif';
+          const rawUnit = String(r[8] || '').trim().toUpperCase();
+          const unit_id = (rawUnit === 'SMP' || rawUnit === 'SMK') ? rawUnit : activeUnit;
+
+          // Validasi kelengkapan minimal (Nama Lengkap wajib ada)
+          if (!nama) {
+            skippedInvalidCount++;
+            continue;
+          }
+
+          // Cek apakah lembaga di file berbeda dari unit yang sedang login
+          const wrongUnit = unit_id !== activeUnit;
+
+          // Cek duplikasi berdasarkan NIP / ID Guru pada unit yang sama
+          const duplicateUser = nip && nip !== '-'
+            ? existingUsers.find(u => String(u.nip || '').trim().toLowerCase() === nip.toLowerCase())
+            : null;
+
+          PENDING_IMPORT_USERS.push({
+            rowNumber: i + 1,
+            nama,
+            nip: nip || '-',
+            mapel,
+            kelas_wali,
+            role,
+            password,
+            no_hp,
+            status,
+            unit_id: activeUnit, // Wajib terkunci ke lembaga aktif agar SMP & SMK tidak tercampur
+            wrongUnitOriginal: wrongUnit ? rawUnit : '',
+            isDuplicate: Boolean(duplicateUser),
+            existingUserId: duplicateUser?.id || null,
+            duplicateAction: duplicateUser ? 'SKIP' : 'INSERT' // Pilihan default: Lewati ('SKIP') atau Timpa ('OVERWRITE')
+          });
+        }
+
+        if (PENDING_IMPORT_USERS.length === 0) {
+          showTopToast(`Tidak ada baris valid untuk diimpor (0 berhasil, ${skippedInvalidCount} baris dilewati)`, 'error');
+          return;
+        }
+
+        PENDING_IMPORT_USERS._skippedInvalid = skippedInvalidCount;
+        renderUserExcelPreview();
+      } catch (err) {
+        showTopToast('Gagal membaca file Excel: ' + err.message, 'error');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  window.setUserDuplicateAction = function (idx, action) {
+    if (PENDING_IMPORT_USERS[idx]) {
+      PENDING_IMPORT_USERS[idx].duplicateAction = action;
     }
-    const naikTujuan = document.getElementById('naik-tujuan');
-    if (naikTujuan) {
-      naikTujuan.innerHTML = classes.map(c => `<option value="${c.class_name}">${c.class_name}</option>`).join('') + '<option value="LULUS">LULUS / ALUMNI</option>';
-    }
-    renderMasterSiswaTable();
+  };
+
+  function renderUserExcelPreview() {
+    const panel = document.getElementById('user-excel-preview-panel');
+    const tbody = document.querySelector('#tbl-preview-import-users tbody');
+    if (!panel || !tbody) return;
+
+    document.getElementById('user-prev-unit').innerText = SESSION.activeUnit;
+    const dupCount = PENDING_IMPORT_USERS.filter(x => x.isDuplicate).length;
+    const invalidCount = PENDING_IMPORT_USERS._skippedInvalid || 0;
+    document.getElementById('user-prev-summary').innerText =
+      `Ditemukan ${PENDING_IMPORT_USERS.length} baris siap proses (${dupCount} duplikat NIP/ID terdeteksi, ${invalidCount} baris kosong/tidak lengkap dilewati).`;
+
+    tbody.innerHTML = PENDING_IMPORT_USERS.map((item, idx) => {
+      let statusBadge = `<span class="badge bg-success">Siap Simpan</span>`;
+      if (item.wrongUnitOriginal) {
+        statusBadge += ` <span class="badge bg-info text-dark" title="Disesuaikan ke unit aktif">Unit ${item.wrongUnitOriginal} → ${item.unit_id}</span>`;
+      }
+      if (item.isDuplicate) {
+        statusBadge = `
+          <div class="d-flex flex-column gap-1 align-items-center">
+            <span class="badge bg-warning text-dark"><i class="fas fa-exclamation-triangle me-1"></i>Data Duplikat (NIP/ID)</span>
+            <select class="form-select form-select-sm py-0 px-2 fw-bold" style="font-size:0.74rem; width: 135px;" onchange="setUserDuplicateAction(${idx}, this.value)">
+              <option value="SKIP" ${item.duplicateAction === 'SKIP' ? 'selected' : ''}>Lewati Data</option>
+              <option value="OVERWRITE" ${item.duplicateAction === 'OVERWRITE' ? 'selected' : ''}>Timpa Data Lama</option>
+            </select>
+          </div>
+        `;
+      }
+
+      return `
+        <tr class="${item.isDuplicate ? 'table-warning' : ''}">
+          <td class="text-center">${idx + 1}</td>
+          <td class="fw-bold">${item.nama}</td>
+          <td class="text-center">${item.nip}</td>
+          <td>${item.mapel}</td>
+          <td class="text-center">${item.kelas_wali}</td>
+          <td class="text-center">${item.role}</td>
+          <td class="text-center"><code>${item.password}</code></td>
+          <td class="text-center">${item.no_hp}</td>
+          <td class="text-center">${item.status}</td>
+          <td class="text-center fw-bold">${item.unit_id}</td>
+          <td class="text-center">${statusBadge}</td>
+        </tr>
+      `;
+    }).join('');
+
+    panel.classList.remove('hidden');
+    panel.scrollIntoView({ behavior: 'smooth' });
   }
 
-  window.addClass = async function () {
-    const payload = {
-      unit_id: SESSION.activeUnit,
-      grade_level: document.getElementById('nc-tingkat').value,
-      class_name: document.getElementById('nc-nama').value.trim(),
-      program: document.getElementById('nc-program').value.trim() || 'Reguler',
-      status: 'Aktif'
-    };
-    if (IS_PREVIEW) PREVIEW_DB.classes.push({ id: 'C-' + Date.now(), ...payload });
-    else if (supabase) await supabase.from('classes').insert([payload]);
-    await refreshUnitBundle(true);
-    setupMasterKelasForm();
-    showTopToast('Kelas berhasil ditambahkan');
+  window.cancelUserExcelPreview = function () {
+    PENDING_IMPORT_USERS = [];
+    document.getElementById('user-excel-preview-panel')?.classList.add('hidden');
   };
 
-  window.deleteClassItem = async function (id) {
-    if (IS_PREVIEW) PREVIEW_DB.classes = PREVIEW_DB.classes.filter(c => c.id !== id);
-    else if (supabase) await supabase.from('classes').delete().eq('id', id);
-    await refreshUnitBundle(true);
-    setupMasterKelasForm();
-  };
+  window.confirmSaveImportedUsers = async function () {
+    if (PENDING_IMPORT_USERS.length === 0) return;
+    showLoader();
+    let successCount = 0;
+    let failedOrSkippedCount = PENDING_IMPORT_USERS._skippedInvalid || 0;
 
-  window.addSingleStudent = async function () {
-    const payload = {
-      unit_id: SESSION.activeUnit,
-      nama_siswa: document.getElementById('st-single-nama').value.trim(),
-      class_name: document.getElementById('st-single-kelas').value,
-      status: 'Aktif'
-    };
-    if (IS_PREVIEW) PREVIEW_DB.students.push({ id: 'ST-' + Date.now(), ...payload });
-    else if (supabase) await supabase.from('students').insert([payload]);
-    document.getElementById('st-single-nama').value = '';
-    await refreshUnitBundle(true);
-    renderMasterSiswaTable();
-    showTopToast('Siswa ditambahkan');
-  };
-
-  window.importSiswaMassal = async function () {
-    const lines = document.getElementById('imp-siswa-text').value.split('\n').map(s => s.trim()).filter(Boolean);
-    const class_name = document.getElementById('imp-siswa-kelas').value;
-    if (!class_name || lines.length === 0) return showTopToast('Isi nama siswa dan pilih kelas', 'error');
-    const rows = lines.map((nama_siswa, i) => ({ unit_id: SESSION.activeUnit, nama_siswa, class_name, status: 'Aktif' }));
-    if (IS_PREVIEW) rows.forEach((r, i) => PREVIEW_DB.students.push({ id: 'ST-' + Date.now() + i, ...r }));
-    else if (supabase) await supabase.from('students').insert(rows);
-    document.getElementById('imp-siswa-text').value = '';
-    await refreshUnitBundle(true);
-    renderMasterSiswaTable();
-    showTopToast(`${rows.length} siswa diimport`);
-  };
-
-  window.prosesNaikKelas = async function () {
-    const asal = document.getElementById('naik-asal').value;
-    const tujuan = document.getElementById('naik-tujuan').value;
-    if (!asal || !tujuan) return;
-    if (IS_PREVIEW) {
-      PREVIEW_DB.students.forEach(s => {
-        if (s.unit_id === SESSION.activeUnit && s.class_name === asal) {
-          if (tujuan === 'LULUS') s.status = 'Lulus';
-          else s.class_name = tujuan;
+    try {
+      for (const item of PENDING_IMPORT_USERS) {
+        if (item.isDuplicate && item.duplicateAction === 'SKIP') {
+          failedOrSkippedCount++;
+          continue;
         }
-      });
-    } else if (supabase) {
-      if (tujuan === 'LULUS') await supabase.from('students').update({ status: 'Lulus' }).eq('unit_id', SESSION.activeUnit).eq('class_name', asal);
-      else await supabase.from('students').update({ class_name: tujuan }).eq('unit_id', SESSION.activeUnit).eq('class_name', asal);
+
+        const payload = {
+          unit_id: SESSION.activeUnit,
+          nama: item.nama,
+          nip: item.nip,
+          mapel: item.mapel,
+          kelas_wali: item.kelas_wali,
+          role: item.role,
+          password: item.password || '12345',
+          no_hp: item.no_hp,
+          status: item.status
+        };
+
+        if (IS_PREVIEW) {
+          if (item.isDuplicate && item.duplicateAction === 'OVERWRITE' && item.existingUserId) {
+            const idx = PREVIEW_DB.app_users.findIndex(u => u.id === item.existingUserId);
+            if (idx !== -1) PREVIEW_DB.app_users[idx] = { ...PREVIEW_DB.app_users[idx], ...payload };
+          } else {
+            PREVIEW_DB.app_users.push({ id: 'U-' + Date.now() + Math.floor(Math.random() * 1000), ...payload });
+          }
+          successCount++;
+        } else if (supabase) {
+          if (item.isDuplicate && item.duplicateAction === 'OVERWRITE' && item.existingUserId) {
+            const { error } = await supabase.from('app_users').update(payload).eq('id', item.existingUserId);
+            if (error) { failedOrSkippedCount++; continue; }
+          } else {
+            const { error } = await supabase.from('app_users').insert([payload]);
+            if (error) { failedOrSkippedCount++; continue; }
+          }
+          successCount++;
+        }
+      }
+
+      await refreshUnitBundle(true);
+      populateAllDropdowns();
+      renderUsersTable();
+      cancelUserExcelPreview();
+      showTopToast(`Laporan Import User: ${successCount} data berhasil, ${failedOrSkippedCount} data gagal/dilewati`, successCount > 0 ? 'success' : 'info');
+    } catch (err) {
+      showTopToast('Terjadi kesalahan saat menyimpan import user: ' + err.message, 'error');
+    } finally {
+      hideLoader();
     }
-    await refreshUnitBundle(true);
-    renderMasterSiswaTable();
-    showTopToast('Kenaikan kelas kolektif selesai');
   };
-
-  window.deleteStudentItem = async function (id) {
-    if (IS_PREVIEW) PREVIEW_DB.students = PREVIEW_DB.students.filter(s => s.id !== id);
-    else if (supabase) await supabase.from('students').delete().eq('id', id);
-    await refreshUnitBundle(true);
-    renderMasterSiswaTable();
-  };
-
-  window.renderMasterSiswaTable = function () {
-    const tbody = document.querySelector('#tbl-master-siswa tbody');
-    if (!tbody) return;
-    const kls = document.getElementById('filter-master-siswa-kelas')?.value || 'ALL';
-    const q = (document.getElementById('filter-master-siswa-q')?.value || '').toLowerCase();
-    const rows = (UNIT_BUNDLE?.students || []).filter(s =>
-      (kls === 'ALL' || s.class_name === kls) && (!q || s.nama_siswa.toLowerCase().includes(q))
-    );
-    document.getElementById('total-siswa-unit-label').innerText = rows.length;
-    tbody.innerHTML = rows.map((s, idx) => `
-      <tr>
-        <td class="text-center">${idx + 1}</td>
-        <td>${s.nama_siswa}</td>
-        <td class="text-center">${s.class_name}</td>
-        <td class="text-center">${s.status}</td>
-        <td class="text-center"><button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteStudentItem('${s.id}')"><i class="fas fa-trash"></i></button></td>
-      </tr>
-    `).join('');
-  };
-
   window.addSubject = async function () {
+    const unit = SESSION.activeUnit;
+    const code = document.getElementById('nm-kode').value.trim();
+    const existingDup = (UNIT_BUNDLE?.subjects || []).find(s =>
+      s.unit_id === unit && String(s.subject_code || '').trim().toLowerCase() === code.toLowerCase()
+    );
+    if (existingDup) {
+      return showTopToast(`Kode Mapel "${code}" sudah terdaftar di unit ${unit}`, 'error');
+    }
+
     const payload = {
-      unit_id: SESSION.activeUnit,
-      subject_code: document.getElementById('nm-kode').value.trim(),
+      unit_id: unit,
+      subject_code: code,
       subject_name: document.getElementById('nm-nama').value.trim(),
       subject_group: document.getElementById('nm-kelompok').value,
-      status: 'Aktif'
+      class_level: document.getElementById('nm-kelas')?.value.trim() || '-',
+      teacher_name: document.getElementById('nm-guru')?.value || '-',
+      weekly_hours: Number(document.getElementById('nm-jp')?.value || 2),
+      status: document.getElementById('nm-status')?.value || 'Aktif'
     };
     if (IS_PREVIEW) PREVIEW_DB.subjects.push({ id: 'S-' + Date.now(), ...payload });
     else if (supabase) await supabase.from('subjects').insert([payload]);
     document.getElementById('nm-kode').value = '';
     document.getElementById('nm-nama').value = '';
+    if (document.getElementById('nm-kelas')) document.getElementById('nm-kelas').value = '';
     await refreshUnitBundle(true);
+    populateAllDropdowns();
     renderSubjectsTable();
     showTopToast('Mata pelajaran ditambahkan');
   };
@@ -4805,211 +5230,489 @@
     else if (supabase) await supabase.from('subjects').delete().eq('id', id);
     await refreshUnitBundle(true);
     renderSubjectsTable();
+    showTopToast('Mata pelajaran dihapus');
   };
 
   window.renderSubjectsTable = function () {
     const tbody = document.querySelector('#tbl-subjects tbody');
     if (!tbody) return;
-    const rows = UNIT_BUNDLE?.subjects || [];
-    tbody.innerHTML = rows.map(s => `
-      <tr>
-        <td class="text-center fw-bold">${s.subject_code}</td>
-        <td>${s.subject_name}</td>
-        <td class="text-center">${s.subject_group}</td>
-        <td class="text-center"><span class="badge bg-success">${s.status}</span></td>
-        <td class="text-center"><button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteSubjectItem('${s.id}')"><i class="fas fa-trash"></i></button></td>
-      </tr>
-    `).join('');
+    const unit = SESSION.activeUnit;
+    // Wajib filter berdasarkan Lembaga / Unit yang sedang login
+    const rows = (UNIT_BUNDLE?.subjects || []).filter(s => s.unit_id === unit);
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-3">Belum ada data mata pelajaran pada unit ${unit}.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(s => {
+      const isAktif = (s.status || 'Aktif').toLowerCase() === 'aktif';
+      return `
+        <tr>
+          <td class="text-center fw-bold">${s.subject_code}</td>
+          <td class="fw-semibold">${s.subject_name}</td>
+          <td class="text-center">${s.subject_group || 'Umum'}</td>
+          <td class="text-center">${s.class_level || '-'}</td>
+          <td>${s.teacher_name || '-'}</td>
+          <td class="text-center">${s.weekly_hours || 2} JP</td>
+          <td class="text-center"><span class="badge ${isAktif ? 'bg-success' : 'bg-secondary'}">${s.status || 'Aktif'}</span></td>
+          <td class="text-center fw-bold">${s.unit_id || unit}</td>
+          <td class="text-center no-print"><button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteSubjectItem('${s.id}')"><i class="fas fa-trash"></i></button></td>
+        </tr>
+      `;
+    }).join('');
   };
 
-  // =========================================================================
-  // 16. REKAP & LAPORAN JURNAL
-  // =========================================================================
-  window.switchRekapTab = function (tab) {
-    ACTIVE_REKAP_TAB = tab;
-    document.getElementById('tab-btn-jam-guru').classList.toggle('active', tab === 'jam-guru');
-    document.getElementById('tab-btn-preview-jurnal').classList.toggle('active', tab === 'preview-jurnal');
-    document.getElementById('rekap-pane-jam-guru').classList.toggle('hidden', tab !== 'jam-guru');
-    document.getElementById('rekap-pane-preview-jurnal').classList.toggle('hidden', tab !== 'preview-jurnal');
+  // --- EXCEL TEMPLATE & IMPORT MASSAL: DATA MATA PELAJARAN ---
+  window.downloadMapelExcelTemplate = function () {
+    if (!window.XLSX) return showTopToast('Library Excel belum siap, segarkan halaman', 'error');
+    const unit = SESSION.activeUnit;
+    const unitTeachers = (UNIT_BUNDLE?.teachers || []).filter(t => t.unit_id === unit && t.role !== 'Admin');
+    const sampleTeacher1 = unitTeachers[0]?.nama || (unit === 'SMK' ? 'Ir. Siti Nurhaliza, S.Kom.' : 'Ust. Muhammad Ridwan, S.Pd.');
+    const sampleTeacher2 = unitTeachers[1]?.nama || sampleTeacher1;
+
+    const headers = [
+      'Kode Mapel',
+      'Nama Mata Pelajaran',
+      'Kategori Mapel',
+      'Kelas',
+      'Guru Pengampu',
+      'Jam Per Minggu',
+      'Status Aktif',
+      'Lembaga / Unit'
+    ];
+
+    const sampleRows = unit === 'SMK'
+      ? [
+          ['INF-X', 'Informatika & Jaringan Dasar', 'Umum', 'X', sampleTeacher1, 4, 'Aktif', 'SMK'],
+          ['PAI-XI', 'Pendidikan Agama Islam & Budi Pekerti', 'Keagamaan', 'XI', sampleTeacher2, 3, 'Aktif', 'SMK']
+        ]
+      : [
+          ['MTK-7', 'Matematika', 'Umum', '7', sampleTeacher1, 4, 'Aktif', 'SMP'],
+          ['BDR-8', 'Bahasa Daerah / Mulok', 'Mulok', '8', sampleTeacher2, 2, 'Aktif', 'SMP']
+        ];
+
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
+    ws['!cols'] = [
+      { wch: 16 }, { wch: 30 }, { wch: 20 }, { wch: 14 },
+      { wch: 28 }, { wch: 18 }, { wch: 15 }, { wch: 16 }
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, `Template_Mapel_${unit}`);
+    XLSX.writeFile(wb, `Template_Import_Mapel_${unit}_AlMubarok.xlsx`);
+    showTopToast(`Template Excel Mata Pelajaran unit ${unit} berhasil diunduh`);
   };
 
-  window.resetRekapFilterAllTime = function () {
-    document.getElementById('rk-mulai').value = '';
-    document.getElementById('rk-akhir').value = '';
-    document.getElementById('rk-guru').value = 'ALL';
-    document.getElementById('rk-kelas').value = 'ALL';
-    renderAllRekapViews();
+  window.triggerMapelExcelImport = function () {
+    const inp = document.getElementById('inp-import-mapel-excel');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+    }
+  };
+
+  window.handleMapelExcelFileUpload = function (inputEl) {
+    const file = inputEl.files?.[0];
+    if (!file) return;
+    if (!window.XLSX) return showTopToast('Library Excel belum siap', 'error');
+
+    const activeUnit = SESSION.activeUnit;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+        if (rows.length < 2) {
+          showTopToast('File Excel kosong atau tidak memiliki baris data di bawah header', 'error');
+          return;
+        }
+
+        const existingSubjects = (UNIT_BUNDLE?.subjects || []).filter(s => s.unit_id === activeUnit);
+        const unitTeachers = (UNIT_BUNDLE?.teachers || []).filter(t => t.unit_id === activeUnit || t.unit_id === 'ALL');
+
+        PENDING_IMPORT_MAPEL = [];
+        let skippedInvalidCount = 0;
+
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const isAllEmpty = !r || r.every(cell => String(cell || '').trim() === '');
+          if (isAllEmpty) continue;
+
+          const subject_code = String(r[0] || '').trim();
+          const subject_name = String(r[1] || '').trim();
+          const subject_group = String(r[2] || '').trim() || 'Umum';
+          const class_level = String(r[3] || '').trim() || '-';
+          const teacher_name = String(r[4] || '').trim() || '-';
+          const weekly_hours = Number(r[5]) > 0 ? Number(r[5]) : 2;
+          const rawStatus = String(r[6] || '').trim();
+          const status = rawStatus.toLowerCase().includes('non') ? 'Non-Aktif' : 'Aktif';
+          const rawUnit = String(r[7] || '').trim().toUpperCase();
+
+          // Validasi baris minimal (Kode Mapel & Nama Mata Pelajaran wajib ada)
+          if (!subject_code || !subject_name) {
+            skippedInvalidCount++;
+            continue;
+          }
+
+          // Cek duplikasi Kode Mapel di lembaga yang sama (dan dalam batch import saat ini)
+          const isDupInDb = existingSubjects.some(
+            s => String(s.subject_code || '').trim().toLowerCase() === subject_code.toLowerCase()
+          );
+          const isDupInBatch = PENDING_IMPORT_MAPEL.some(
+            p => p.subject_code.toLowerCase() === subject_code.toLowerCase()
+          );
+          const isDuplicate = isDupInDb || isDupInBatch;
+
+          // Cek Guru Pengampu di data guru lembaga aktif
+          const teacherFound = teacher_name === '-' || unitTeachers.some(
+            t => String(t.nama || '').trim().toLowerCase() === teacher_name.toLowerCase()
+          );
+
+          const wrongUnitOriginal = (rawUnit && rawUnit !== activeUnit) ? rawUnit : '';
+
+          PENDING_IMPORT_MAPEL.push({
+            rowNumber: i + 1,
+            subject_code,
+            subject_name,
+            subject_group,
+            class_level,
+            teacher_name,
+            weekly_hours,
+            status,
+            unit_id: activeUnit, // Wajib terkunci ke lembaga aktif agar SMP tidak tercampur dengan SMK
+            wrongUnitOriginal,
+            isDuplicate,
+            teacherFound,
+            canSave: !isDuplicate
+          });
+        }
+
+        if (PENDING_IMPORT_MAPEL.length === 0) {
+          showTopToast(`Tidak ada baris valid untuk diimpor (0 berhasil, ${skippedInvalidCount} baris dilewati)`, 'error');
+          return;
+        }
+
+        PENDING_IMPORT_MAPEL._skippedInvalid = skippedInvalidCount;
+        renderMapelExcelPreview();
+      } catch (err) {
+        showTopToast('Gagal membaca file Excel: ' + err.message, 'error');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  };
+
+  function renderMapelExcelPreview() {
+    const panel = document.getElementById('mapel-excel-preview-panel');
+    const tbody = document.querySelector('#tbl-preview-import-mapel tbody');
+    if (!panel || !tbody) return;
+
+    document.getElementById('mapel-prev-unit').innerText = SESSION.activeUnit;
+    const dupCount = PENDING_IMPORT_MAPEL.filter(x => x.isDuplicate).length;
+    const missingTeacherCount = PENDING_IMPORT_MAPEL.filter(x => !x.teacherFound).length;
+    const invalidCount = PENDING_IMPORT_MAPEL._skippedInvalid || 0;
+
+    document.getElementById('mapel-prev-summary').innerText =
+      `Ditemukan ${PENDING_IMPORT_MAPEL.length} baris (${dupCount} duplikat Kode Mapel, ${missingTeacherCount} guru belum terdaftar, ${invalidCount} baris tidak lengkap dilewati).`;
+
+    tbody.innerHTML = PENDING_IMPORT_MAPEL.map((item, idx) => {
+      const warnings = [];
+      if (item.isDuplicate) {
+        warnings.push(`<span class="badge bg-danger"><i class="fas fa-exclamation-circle me-1"></i>Kode Mapel Duplikat (Akan Dilewati)</span>`);
+      }
+      if (!item.teacherFound) {
+        warnings.push(`<span class="badge bg-warning text-dark"><i class="fas fa-user-times me-1"></i>Guru tidak ditemukan, cek kembali nama guru</span>`);
+      }
+      if (item.wrongUnitOriginal) {
+        warnings.push(`<span class="badge bg-info text-dark">Unit ${item.wrongUnitOriginal} → ${item.unit_id}</span>`);
+      }
+      if (warnings.length === 0) {
+        warnings.push(`<span class="badge bg-success">Valid &amp; Siap Simpan</span>`);
+      }
+
+      return `
+        <tr class="${item.isDuplicate ? 'table-danger' : (!item.teacherFound ? 'table-warning' : '')}">
+          <td class="text-center">${idx + 1}</td>
+          <td class="text-center fw-bold">${item.subject_code}</td>
+          <td class="fw-semibold">${item.subject_name}</td>
+          <td class="text-center">${item.subject_group}</td>
+          <td class="text-center">${item.class_level}</td>
+          <td>${item.teacher_name}</td>
+          <td class="text-center">${item.weekly_hours} JP</td>
+          <td class="text-center">${item.status}</td>
+          <td class="text-center fw-bold">${item.unit_id}</td>
+          <td class="text-center"><div class="d-flex flex-column gap-1 align-items-center">${warnings.join('')}</div></td>
+        </tr>
+      `;
+    }).join('');
+
+    panel.classList.remove('hidden');
+    panel.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  window.cancelMapelExcelPreview = function () {
+    PENDING_IMPORT_MAPEL = [];
+    document.getElementById('mapel-excel-preview-panel')?.classList.add('hidden');
+  };
+
+  window.confirmSaveImportedMapel = async function () {
+    if (PENDING_IMPORT_MAPEL.length === 0) return;
+    showLoader();
+    let successCount = 0;
+    let failedOrSkippedCount = PENDING_IMPORT_MAPEL._skippedInvalid || 0;
+
+    try {
+      for (const item of PENDING_IMPORT_MAPEL) {
+        if (item.isDuplicate) {
+          failedOrSkippedCount++;
+          continue;
+        }
+
+        const payload = {
+          unit_id: SESSION.activeUnit,
+          subject_code: item.subject_code,
+          subject_name: item.subject_name,
+          subject_group: item.subject_group,
+          class_level: item.class_level,
+          teacher_name: item.teacher_name,
+          weekly_hours: item.weekly_hours,
+          status: item.status
+        };
+
+        if (IS_PREVIEW) {
+          PREVIEW_DB.subjects.push({ id: 'S-' + Date.now() + Math.floor(Math.random() * 1000), ...payload });
+          successCount++;
+        } else if (supabase) {
+          const { error } = await supabase.from('subjects').insert([payload]);
+          if (error) { failedOrSkippedCount++; continue; }
+          successCount++;
+        }
+      }
+
+      await refreshUnitBundle(true);
+      populateAllDropdowns();
+      renderSubjectsTable();
+      cancelMapelExcelPreview();
+      showTopToast(`Laporan Import Mapel: ${successCount} data berhasil, ${failedOrSkippedCount} data gagal/dilewati`, successCount > 0 ? 'success' : 'info');
+    } catch (err) {
+      showTopToast('Terjadi kesalahan saat menyimpan import mapel: ' + err.message, 'error');
+    } finally {
+      hideLoader();
+    }
   };
 
   function getFilteredRekapJournals() {
-    const m = document.getElementById('rk-mulai')?.value || '';
-    const a = document.getElementById('rk-akhir')?.value || '';
-    const g = document.getElementById('rk-guru')?.value || 'ALL';
-    const k = document.getElementById('rk-kelas')?.value || 'ALL';
+    const mulai = document.getElementById('rk-mulai')?.value || '';
+    const akhir = document.getElementById('rk-akhir')?.value || '';
+    const guru = document.getElementById('rk-guru')?.value || 'ALL';
+    const kls = document.getElementById('rk-kelas')?.value || 'ALL';
+
     return (UNIT_BUNDLE?.journals || []).filter(j => {
-      if (m && j.date < m) return false;
-      if (a && j.date > a) return false;
-      if (g !== 'ALL' && j.teacher_name !== g) return false;
-      if (k !== 'ALL' && j.class_name !== k) return false;
+      if (mulai && j.date < mulai) return false;
+      if (akhir && j.date > akhir) return false;
+      if (guru !== 'ALL' && j.teacher_name !== guru) return false;
+      if (kls !== 'ALL' && j.class_name !== kls) return false;
       return true;
     });
   }
 
+  window.switchRekapTab = function (tabName) {
+    ACTIVE_REKAP_TAB = tabName;
+    document.getElementById('tab-btn-jam-guru')?.classList.toggle('active', tabName === 'jam-guru');
+    document.getElementById('tab-btn-preview-jurnal')?.classList.toggle('active', tabName === 'preview-jurnal');
+    document.getElementById('rekap-pane-jam-guru')?.classList.toggle('hidden', tabName !== 'jam-guru');
+    document.getElementById('rekap-pane-preview-jurnal')?.classList.toggle('hidden', tabName !== 'preview-jurnal');
+  };
+
+  window.resetRekapFilterAllTime = function () {
+    if (document.getElementById('rk-mulai')) document.getElementById('rk-mulai').value = '';
+    if (document.getElementById('rk-akhir')) document.getElementById('rk-akhir').value = '';
+    if (document.getElementById('rk-guru')) document.getElementById('rk-guru').value = 'ALL';
+    if (document.getElementById('rk-kelas')) document.getElementById('rk-kelas').value = 'ALL';
+    renderAllRekapViews();
+  };
+
   window.renderAllRekapViews = function () {
     const journals = getFilteredRekapJournals();
-    const teachers = (UNIT_BUNDLE?.teachers || []).filter(t => t.role === 'Guru' || journals.some(j => j.teacher_name === t.nama));
+    const teachers = (UNIT_BUNDLE?.teachers || []).filter(t => t.role !== 'Admin');
 
-    const jamBody = document.querySelector('#tbl-rekap-jam tbody');
-    if (jamBody) {
-      jamBody.innerHTML = teachers.map((t, idx) => {
-        const tj = journals.filter(j => j.teacher_name === t.nama);
-        let apel = 0, non = 0, j1 = 0, j2 = 0, j3 = 0, j4 = 0, j5 = 0, j6 = 0, j7 = 0, j8 = 0;
-        tj.forEach(j => {
-          const parts = (j.session || '').split(',').map(x => x.trim());
-          parts.forEach(p => {
-            if (p === 'Apel Pagi') apel++;
-            else if (p === 'Non Kelas') non++;
-            else if (p === '1') j1++;
-            else if (p === '2') j2++;
-            else if (p === '3') j3++;
-            else if (p === '4') j4++;
-            else if (p === '5') j5++;
-            else if (p === '6') j6++;
-            else if (p === '7') j7++;
-            else if (p === '8') j8++;
+    const tbodyJam = document.querySelector('#tbl-rekap-jam tbody');
+    if (tbodyJam) {
+      tbodyJam.innerHTML = teachers.length === 0
+        ? '<tr><td colspan="13" class="text-center text-muted py-3">Belum ada data guru.</td></tr>'
+        : teachers.map((t, idx) => {
+          const tj = journals.filter(j => j.teacher_name === t.nama);
+          let apel = 0, non = 0, j1 = 0, j2 = 0, j3 = 0, j4 = 0, j5 = 0, j6 = 0, j7 = 0, j8 = 0;
+          tj.forEach(j => {
+            const parts = (j.session || '').split(',').map(s => s.trim());
+            parts.forEach(p => {
+              if (p === 'Apel Pagi') apel++;
+              else if (p === 'Non Kelas') non++;
+              else if (p === '1') j1++;
+              else if (p === '2') j2++;
+              else if (p === '3') j3++;
+              else if (p === '4') j4++;
+              else if (p === '5') j5++;
+              else if (p === '6') j6++;
+              else if (p === '7') j7++;
+              else if (p === '8') j8++;
+            });
           });
-        });
-        const total = apel + non + j1 + j2 + j3 + j4 + j5 + j6 + j7 + j8;
-        return `<tr><td>${idx + 1}</td><td class="text-start fw-bold">${t.nama}</td><td>${apel}</td><td>${non}</td><td>${j1}</td><td>${j2}</td><td>${j3}</td><td>${j4}</td><td>${j5}</td><td>${j6}</td><td>${j7}</td><td>${j8}</td><td class="fw-bold bg-warning-subtle">${total}</td></tr>`;
-      }).join('');
+          const total = apel + non + j1 + j2 + j3 + j4 + j5 + j6 + j7 + j8;
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td class="text-start fw-bold">${t.nama}</td>
+              <td>${apel}</td><td>${non}</td>
+              <td>${j1}</td><td>${j2}</td><td>${j3}</td><td>${j4}</td>
+              <td>${j5}</td><td>${j6}</td><td>${j7}</td><td>${j8}</td>
+              <td class="fw-bold bg-warning-subtle">${total}</td>
+            </tr>
+          `;
+        }).join('');
     }
 
-    const prevBody = document.querySelector('#tbl-rekap-preview-jurnal tbody');
-    if (prevBody) {
-      prevBody.innerHTML = journals.map((j, idx) => {
-        const jp = (j.session || '').split(',').filter(Boolean).length;
-        const bcUrl = generateJournalTeacherBarcodeDataUrl(j);
-        return `
-          <tr>
-            <td class="text-center">${idx + 1}</td>
-            <td class="text-center">${j.date}</td>
-            <td class="text-center">${j.session}</td>
-            <td class="text-center">${jp}</td>
-            <td>${j.teacher_name}</td>
-            <td class="text-center">${j.class_name}</td>
-            <td>${j.subject_name}</td>
-            <td>${j.topic}</td>
-            <td class="text-center">${j.teaching_status}</td>
-            <td class="text-center">
-              ${bcUrl ? `<img src="${bcUrl}" style="height:24px; max-width:110px; display:block; margin:0 auto;"><div style="font-size:0.65rem; font-weight:700;">${j.teacher_name}</div>` : j.teacher_name}
-            </td>
-          </tr>
-        `;
-      }).join('');
+    const tbodyPrev = document.querySelector('#tbl-rekap-preview-jurnal tbody');
+    if (tbodyPrev) {
+      tbodyPrev.innerHTML = journals.length === 0
+        ? '<tr><td colspan="10" class="text-center text-muted py-3">Tidak ada data jurnal pada rentang filter ini.</td></tr>'
+        : journals.map((j, idx) => {
+          const sessions = (j.session || '').split(',').map(s => s.trim()).filter(Boolean);
+          const bcUrl = generateJournalTeacherBarcodeDataUrl(j);
+          return `
+            <tr>
+              <td class="text-center">${idx + 1}</td>
+              <td class="text-center text-nowrap">${j.date}</td>
+              <td class="text-center">${j.session}</td>
+              <td class="text-center fw-bold">${sessions.length}</td>
+              <td>${j.teacher_name}</td>
+              <td class="text-center fw-bold">${j.class_name}</td>
+              <td>${j.subject_name}</td>
+              <td><strong>${j.topic}</strong><br><small class="text-muted">${j.learning_activity || '-'}</small></td>
+              <td class="text-center">${j.teaching_status}</td>
+              <td class="text-center">
+                ${bcUrl ? `<img src="${bcUrl}" style="height:24px; max-width:110px; display:block; margin:0 auto;"><div style="font-size:0.65rem; font-weight:700;">${j.teacher_name}</div>` : j.teacher_name}
+              </td>
+            </tr>
+          `;
+        }).join('');
     }
   };
 
   window.openDeleteRekapByDateModal = async function () {
-    const m = document.getElementById('rk-mulai')?.value;
-    const a = document.getElementById('rk-akhir')?.value;
-    const c = await Swal.fire({
-      title: 'Hapus Data Rekap Jurnal?',
-      text: m && a ? `Menghapus jurnal dari ${m} s/d ${a}` : 'Hapus seluruh jurnal unit ini?',
+    const unit = SESSION.activeUnit;
+    const res = await Swal.fire({
+      title: `Hapus Data Rekap Jurnal (${unit})`,
+      html: `
+        <div class="text-start small">
+          <p class="text-muted">Pilih rentang tanggal jurnal mengajar pada unit <strong>${unit}</strong> yang akan dihapus:</p>
+          <div class="mb-2"><label class="fw-bold">Dari Tanggal</label><input type="date" id="del-rk-start" class="form-control"></div>
+          <div><label class="fw-bold">Sampai Tanggal</label><input type="date" id="del-rk-end" class="form-control"></div>
+        </div>
+      `,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#dc2626',
-      confirmButtonText: 'Hapus Sekarang'
+      confirmButtonText: 'Hapus Jurnal Terpilih',
+      preConfirm: () => {
+        const s = document.getElementById('del-rk-start').value;
+        const e = document.getElementById('del-rk-end').value;
+        if (!s || !e) {
+          Swal.showValidationMessage('Tanggal mulai dan tanggal akhir wajib diisi');
+          return false;
+        }
+        return { s, e };
+      }
     });
-    if (!c.isConfirmed) return;
+    if (!res.isConfirmed) return;
+
+    const { s, e } = res.value;
     if (IS_PREVIEW) {
-      PREVIEW_DB.journals = PREVIEW_DB.journals.filter(j => {
-        if (j.unit_id !== SESSION.activeUnit) return true;
-        if (m && j.date < m) return true;
-        if (a && j.date > a) return true;
-        return false;
-      });
+      PREVIEW_DB.journals = PREVIEW_DB.journals.filter(j => !(j.unit_id === unit && j.date >= s && j.date <= e));
     } else if (supabase) {
-      let q = supabase.from('journals').delete().eq('unit_id', SESSION.activeUnit);
-      if (m) q = q.gte('date', m);
-      if (a) q = q.lte('date', a);
-      await q;
+      await supabase.from('journals').delete().eq('unit_id', unit).gte('date', s).lte('date', e);
     }
     await refreshUnitBundle(true);
     renderAllRekapViews();
-    showTopToast('Data rekap berhasil dihapus');
+    showTopToast(`Data jurnal unit ${unit} (${s} s.d. ${e}) berhasil dihapus`);
   };
 
-  // =========================================================================
-  // 17. UPLOAD KOP LEMBAGA RESMI & PENGATURAN UNIT + BACKUP
-  // =========================================================================
   function loadConfigToForm() {
     const cfg = UNIT_BUNDLE?.config;
     if (!cfg) return;
-    document.getElementById('cfg-gov').value = cfg.gov_header || '';
-    document.getElementById('cfg-school').value = cfg.school_name || '';
-    document.getElementById('cfg-npsn').value = cfg.npsn || '';
-    document.getElementById('cfg-address').value = cfg.address || '';
-    document.getElementById('cfg-kepsek').value = cfg.headmaster_name || '';
-    document.getElementById('cfg-nip').value = cfg.headmaster_nip || '';
-    document.getElementById('cfg-tempat').value = cfg.sign_place || '';
-    document.getElementById('cfg-ta').value = cfg.academic_year || '';
-    document.getElementById('cfg-sem').value = cfg.semester || 'Ganjil';
-    document.getElementById('cfg-color').value = cfg.theme_color || '#0f766e';
-    document.getElementById('cfg-logo-login').value = cfg.logo_login || '';
-    document.getElementById('cfg-logo2').value = cfg.logo_right || '';
-    document.getElementById('cfg-logo-yayasan').value = cfg.logo_yayasan || '';
+    if (document.getElementById('cfg-gov')) document.getElementById('cfg-gov').value = cfg.gov_header || '';
+    if (document.getElementById('cfg-school')) document.getElementById('cfg-school').value = cfg.school_name || '';
+    if (document.getElementById('cfg-npsn')) document.getElementById('cfg-npsn').value = cfg.npsn || '';
+    if (document.getElementById('cfg-address')) document.getElementById('cfg-address').value = cfg.address || '';
+    if (document.getElementById('cfg-kepsek')) document.getElementById('cfg-kepsek').value = cfg.headmaster_name || '';
+    if (document.getElementById('cfg-nip')) document.getElementById('cfg-nip').value = cfg.headmaster_nip || '';
+    if (document.getElementById('cfg-tempat')) document.getElementById('cfg-tempat').value = cfg.sign_place || '';
+    if (document.getElementById('cfg-ta')) document.getElementById('cfg-ta').value = cfg.academic_year || '';
+    if (document.getElementById('cfg-sem')) document.getElementById('cfg-sem').value = cfg.semester || 'Ganjil';
+    if (document.getElementById('cfg-color')) document.getElementById('cfg-color').value = cfg.theme_color || '#0f766e';
+    if (document.getElementById('cfg-logo-login')) document.getElementById('cfg-logo-login').value = cfg.logo_login || '';
+    if (document.getElementById('cfg-logo2')) document.getElementById('cfg-logo2').value = cfg.logo_right || '';
+    if (document.getElementById('cfg-logo-yayasan')) document.getElementById('cfg-logo-yayasan').value = cfg.logo_yayasan || '';
 
-    const isVerified = cfg.headmaster_verified !== false;
     const verifSel = document.getElementById('cfg-kepsek-verified');
-    if (verifSel) verifSel.value = isVerified ? 'true' : 'false';
-    const verifDateInp = document.getElementById('cfg-kepsek-verified-date');
-    if (verifDateInp) verifDateInp.value = cfg.headmaster_verified_date || getLocalISODate();
+    const verifDate = document.getElementById('cfg-kepsek-verified-date');
     const verifBadge = document.getElementById('kepsek-verif-badge');
+    const isVerified = cfg.headmaster_verified !== false;
+    if (verifSel) verifSel.value = isVerified ? 'true' : 'false';
+    if (verifDate) verifDate.value = cfg.headmaster_verified_date || getLocalISODate();
     if (verifBadge) {
       verifBadge.innerText = isVerified ? 'Status: TERVERIFIKASI' : 'Status: BELUM DIVERIFIKASI';
       verifBadge.className = isVerified ? 'badge bg-success' : 'badge bg-warning text-dark';
     }
 
+    if (document.getElementById('cfg-kop-mode')) document.getElementById('cfg-kop-mode').value = cfg.kop_mode || 'TEXT';
     TEMP_KOP_IMAGE_DATA = cfg.kop_image || '';
-    const modeSel = document.getElementById('cfg-kop-mode');
-    if (modeSel) {
-      modeSel.value = cfg.kop_mode || (TEMP_KOP_IMAGE_DATA ? 'IMAGE' : 'TEXT');
-    }
     updateKopPreviewUI();
+    renderWipeAuditLogs();
   }
+
+  window.updateKopPreviewUI = function () {
+    const mode = document.getElementById('cfg-kop-mode')?.value || 'TEXT';
+    const box = document.getElementById('kop-preview-box');
+    const badge = document.getElementById('kop-status-badge');
+    if (!box || !badge) return;
+
+    if (mode === 'IMAGE' && TEMP_KOP_IMAGE_DATA) {
+      badge.innerText = 'Mode: Gambar Kop Upload';
+      badge.className = 'badge bg-success';
+      box.innerHTML = `<img src="${TEMP_KOP_IMAGE_DATA}" alt="Pratinjau Kop Lembaga" style="max-width: 100%; max-height: 120px; object-fit: contain;">`;
+    } else {
+      badge.innerText = 'Mode: Kop Teks Standar';
+      badge.className = 'badge bg-info text-dark';
+      box.innerHTML = `<span class="text-muted small">Menggunakan kop teks standar (${UNIT_BUNDLE?.config?.school_name || SESSION?.activeUnit || 'Sekolah'}).</span>`;
+    }
+  };
 
   window.handleKopImageUpload = function (inputEl) {
     const file = inputEl.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      showTopToast('Format file harus berupa gambar (PNG, JPG, atau WEBP)', 'error');
-      inputEl.value = '';
+      showTopToast('Pilih file gambar (PNG, JPG, atau WEBP)', 'error');
       return;
     }
-
     const reader = new FileReader();
     reader.onload = function (ev) {
       const img = new Image();
       img.onload = function () {
-        const maxWidth = 1600;
-        let targetW = img.width;
-        let targetH = img.height;
-        if (targetW > maxWidth) {
-          targetH = Math.round((targetH * maxWidth) / targetW);
-          targetW = maxWidth;
-        }
         const canvas = document.createElement('canvas');
-        canvas.width = targetW;
-        canvas.height = targetH;
+        const maxW = 1600;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, targetW, targetH);
-        ctx.drawImage(img, 0, 0, targetW, targetH);
-
-        TEMP_KOP_IMAGE_DATA = canvas.toDataURL('image/jpeg', 0.88);
-        document.getElementById('cfg-kop-mode').value = 'IMAGE';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        TEMP_KOP_IMAGE_DATA = canvas.toDataURL('image/jpeg', 0.9);
+        const modeSel = document.getElementById('cfg-kop-mode');
+        if (modeSel) modeSel.value = 'IMAGE';
         updateKopPreviewUI();
-        showTopToast('Gambar kop lembaga berhasil diproses. Klik Simpan Pengaturan Unit untuk menerapkan.');
+        showTopToast('Gambar kop lembaga berhasil dimuat');
       };
       img.src = ev.target.result;
     };
@@ -5023,28 +5726,7 @@
     const modeSel = document.getElementById('cfg-kop-mode');
     if (modeSel) modeSel.value = 'TEXT';
     updateKopPreviewUI();
-    showTopToast('Gambar kop dihapus. Kembali ke mode kop teks standar.', 'info');
-  };
-
-  window.updateKopPreviewUI = function () {
-    const mode = document.getElementById('cfg-kop-mode')?.value || 'TEXT';
-    const badge = document.getElementById('kop-status-badge');
-    const previewBox = document.getElementById('kop-preview-box');
-    if (!badge || !previewBox) return;
-
-    if (mode === 'IMAGE' && TEMP_KOP_IMAGE_DATA) {
-      badge.innerText = 'Mode: Gambar Kop Resmi Aktif';
-      badge.className = 'badge bg-success text-white';
-      previewBox.innerHTML = `<img src="${TEMP_KOP_IMAGE_DATA}" alt="Kop Lembaga" style="max-width: 100%; max-height: 135px; object-fit: contain;">`;
-    } else if (TEMP_KOP_IMAGE_DATA) {
-      badge.innerText = 'Mode: Kop Teks (Gambar Tersimpan)';
-      badge.className = 'badge bg-warning text-dark';
-      previewBox.innerHTML = `<img src="${TEMP_KOP_IMAGE_DATA}" alt="Kop Lembaga" style="max-width: 100%; max-height: 110px; opacity: 0.65; object-fit: contain;">`;
-    } else {
-      badge.innerText = 'Mode: Kop Teks Standar';
-      badge.className = 'badge bg-info text-dark';
-      previewBox.innerHTML = `<span class="text-muted small">Belum ada gambar kop diunggah. Dokumen PDF akan menggunakan Kop Teks Standar.</span>`;
-    }
+    showTopToast('Gambar kop dihapus, kembali ke kop teks standar', 'info');
   };
 
   window.saveAllConfig = async function () {
@@ -5087,32 +5769,216 @@
     showTopToast('File backup JSON diunduh');
   };
 
+  function getWipeAuditLogStorageKey(unit) {
+    return `simguru_wipe_audit_logs_${unit || 'SMP'}`;
+  }
+
+  function getWipeAuditLogs(unit) {
+    try {
+      const raw = localStorage.getItem(getWipeAuditLogStorageKey(unit));
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function appendWipeAuditLog(unit, deletedBy, deletedLabels) {
+    const logs = getWipeAuditLogs(unit);
+    const now = new Date();
+    const formattedDate = now.toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    logs.unshift({
+      id: 'LOG-' + Date.now(),
+      timestamp: formattedDate,
+      deletedBy: deletedBy || 'Admin',
+      unit,
+      deletedItems: deletedLabels.join(', ')
+    });
+    localStorage.setItem(getWipeAuditLogStorageKey(unit), JSON.stringify(logs.slice(0, 30)));
+    renderWipeAuditLogs();
+  }
+
+  window.renderWipeAuditLogs = function () {
+    const tbody = document.querySelector('#tbl-wipe-audit-log tbody');
+    const badge = document.getElementById('wipe-log-count-badge');
+    if (!tbody || !SESSION) return;
+
+    const unit = SESSION.activeUnit;
+    const logs = getWipeAuditLogs(unit);
+    if (badge) badge.innerText = `${logs.length} Log`;
+
+    if (logs.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted small py-2">Belum ada riwayat pembersihan data transaksi pada unit ${unit}.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = logs.map(log => `
+      <tr class="small">
+        <td class="text-center text-nowrap">${log.timestamp}</td>
+        <td class="fw-semibold">${log.deletedBy}</td>
+        <td class="text-center"><span class="badge bg-primary-subtle text-primary border">${log.unit}</span></td>
+        <td class="text-danger fw-semibold">${log.deletedItems}</td>
+      </tr>
+    `).join('');
+  };
+
   window.wipeUnitDataSafe = async function () {
-    const res = await Swal.fire({
-      title: 'Bersihkan Data Transaksi Unit?',
+    if (!SESSION || SESSION.role !== 'Admin') {
+      return showTopToast('Hanya Admin yang dapat membersihkan data transaksi unit', 'error');
+    }
+
+    const unit = SESSION.activeUnit;
+
+    // Step 1: Menu Checklist / Checkbox Pilihan Data Transaksi
+    const step1 = await Swal.fire({
+      title: `Bersihkan Data Transaksi Unit ${unit}`,
       html: `
         <div class="text-start small">
-          <label class="wipe-check-card"><input type="checkbox" id="wk-jurnal" checked> <span>Jurnal Mengajar</span></label>
-          <label class="wipe-check-card"><input type="checkbox" id="wk-presensi" checked> <span>Presensi Guru</span></label>
-          <label class="wipe-check-card"><input type="checkbox" id="wk-absen" checked> <span>Absensi Siswa</span></label>
-          <label class="wipe-check-card"><input type="checkbox" id="wk-nilai" checked> <span>Penilaian &amp; Leger</span></label>
+          <div class="alert alert-info py-2 px-3 mb-3 border-0">
+            <i class="fas fa-shield-alt me-1"></i> Penghapusan hanya berlaku khusus untuk lembaga <strong>Unit ${unit}</strong>. Data unit lain tetap aman.
+          </div>
+          <p class="fw-bold text-secondary mb-2">Pilih data transaksi yang akan dihapus:</p>
+          <label class="wipe-check-card">
+            <input type="checkbox" class="wk-item-cb" id="wk-absensi" value="Absensi">
+            <span><strong>Absensi</strong> (Absensi Siswa &amp; Presensi Guru)</span>
+          </label>
+          <label class="wipe-check-card">
+            <input type="checkbox" class="wk-item-cb" id="wk-nilai" value="Penilaian & Leger">
+            <span><strong>Penilaian &amp; Leger</strong> (Seluruh Nilai Formatif/Sumatif)</span>
+          </label>
+          <label class="wipe-check-card">
+            <input type="checkbox" class="wk-item-cb" id="wk-jurnal-mapel" value="Jurnal Mapel Kelas">
+            <span><strong>Jurnal Mapel Kelas</strong> (Agenda &amp; Keterlaksanaan Mapel)</span>
+          </label>
+          <label class="wipe-check-card">
+            <input type="checkbox" class="wk-item-cb" id="wk-wali" value="Bimbingan Wali">
+            <span><strong>Bimbingan Wali</strong> (Catatan Konseling &amp; Pembinaan Siswa)</span>
+          </label>
+          <div id="wk-validation-msg" class="text-danger fw-bold mt-2 hidden">
+            <i class="fas fa-exclamation-circle me-1"></i> Pilih minimal 1 data yang akan dihapus
+          </div>
+        </div>
+      `,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonText: 'Batal',
+      confirmButtonText: '<i class="fas fa-trash-alt me-1"></i> Hapus',
+      didOpen: () => {
+        const confirmBtn = Swal.getConfirmButton();
+        const checkboxes = Array.from(document.querySelectorAll('.wk-item-cb'));
+        const msgEl = document.getElementById('wk-validation-msg');
+
+        const syncState = () => {
+          const checkedCount = checkboxes.filter(cb => cb.checked).length;
+          if (confirmBtn) {
+            confirmBtn.disabled = checkedCount === 0;
+          }
+          if (checkedCount > 0 && msgEl) {
+            msgEl.classList.add('hidden');
+          }
+        };
+
+        syncState();
+        checkboxes.forEach(cb => cb.addEventListener('change', syncState));
+      },
+      preConfirm: () => {
+        const selected = Array.from(document.querySelectorAll('.wk-item-cb:checked')).map(cb => ({
+          id: cb.id,
+          label: cb.value
+        }));
+        if (selected.length === 0) {
+          const msgEl = document.getElementById('wk-validation-msg');
+          if (msgEl) msgEl.classList.remove('hidden');
+          Swal.showValidationMessage('Pilih minimal 1 data yang akan dihapus');
+          return false;
+        }
+        return selected;
+      }
+    });
+
+    if (!step1.isConfirmed || !Array.isArray(step1.value) || step1.value.length === 0) return;
+
+    const selectedItems = step1.value;
+    const selectedLabels = selectedItems.map(item => item.label);
+    const selectedIds = selectedItems.map(item => item.id);
+
+    // Step 2: Warning / Peringatan Sebelum Menghapus
+    const step2 = await Swal.fire({
+      title: 'Konfirmasi Penghapusan Data',
+      html: `
+        <div class="text-start small">
+          <div class="alert alert-danger border-danger mb-3">
+            <div class="fw-bold mb-1"><i class="fas fa-exclamation-triangle me-1"></i> PERINGATAN!</div>
+            <div>Data yang sudah dihapus tidak dapat dikembalikan. Pastikan data yang Anda pilih sudah benar sebelum melanjutkan.</div>
+          </div>
+          <div class="p-3 rounded-3 bg-light border fw-bold text-dark">
+            Data yang akan dihapus: <span class="text-danger">${selectedLabels.join(', ')} (Unit ${unit})</span>
+          </div>
         </div>
       `,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#dc2626',
-      confirmButtonText: 'Bersihkan Terpilih'
+      cancelButtonColor: '#64748b',
+      confirmButtonText: 'Ya, Hapus Data Terpilih',
+      cancelButtonText: 'Batal'
     });
-    if (!res.isConfirmed) return;
-    const unit = SESSION.activeUnit;
-    if (IS_PREVIEW) {
-      if (document.getElementById('wk-jurnal').checked) PREVIEW_DB.journals = PREVIEW_DB.journals.filter(x => x.unit_id !== unit);
-      if (document.getElementById('wk-presensi').checked) PREVIEW_DB.teacher_attendance = PREVIEW_DB.teacher_attendance.filter(x => x.unit_id !== unit);
-      if (document.getElementById('wk-absen').checked) PREVIEW_DB.student_attendance = PREVIEW_DB.student_attendance.filter(x => x.unit_id !== unit);
-      if (document.getElementById('wk-nilai').checked) PREVIEW_DB.grades = PREVIEW_DB.grades.filter(x => x.unit_id !== unit);
+
+    if (!step2.isConfirmed) return;
+
+    // Eksekusi Hapus Hanya pada Unit / Lembaga yang Sedang Login
+    showLoader();
+    try {
+      if (IS_PREVIEW) {
+        if (selectedIds.includes('wk-absensi')) {
+          PREVIEW_DB.student_attendance = PREVIEW_DB.student_attendance.filter(x => x.unit_id !== unit);
+          PREVIEW_DB.teacher_attendance = PREVIEW_DB.teacher_attendance.filter(x => x.unit_id !== unit);
+        }
+        if (selectedIds.includes('wk-nilai')) {
+          PREVIEW_DB.grades = PREVIEW_DB.grades.filter(x => x.unit_id !== unit);
+        }
+        if (selectedIds.includes('wk-jurnal-mapel')) {
+          PREVIEW_DB.class_agendas = PREVIEW_DB.class_agendas.filter(x => x.unit_id !== unit);
+        }
+        if (selectedIds.includes('wk-wali')) {
+          PREVIEW_DB.counseling = PREVIEW_DB.counseling.filter(x => x.unit_id !== unit);
+        }
+      } else if (supabase) {
+        const deleteTasks = [];
+        if (selectedIds.includes('wk-absensi')) {
+          deleteTasks.push(supabase.from('student_attendance').delete().eq('unit_id', unit));
+          deleteTasks.push(supabase.from('teacher_attendance').delete().eq('unit_id', unit));
+        }
+        if (selectedIds.includes('wk-nilai')) {
+          deleteTasks.push(supabase.from('grades').delete().eq('unit_id', unit));
+        }
+        if (selectedIds.includes('wk-jurnal-mapel')) {
+          deleteTasks.push(supabase.from('class_agendas').delete().eq('unit_id', unit));
+        }
+        if (selectedIds.includes('wk-wali')) {
+          deleteTasks.push(supabase.from('counseling').delete().eq('unit_id', unit));
+        }
+
+        const results = await Promise.all(deleteTasks);
+        const failed = results.find(r => r.error);
+        if (failed && failed.error) throw failed.error;
+      }
+
+      await refreshUnitBundle(true);
+      appendWipeAuditLog(unit, `${SESSION.nama} (${SESSION.role})`, selectedLabels);
+      showTopToast('Data terpilih berhasil dihapus');
+    } catch (err) {
+      showTopToast('Gagal membersihkan data transaksi: ' + (err.message || 'Cek koneksi'), 'error');
+    } finally {
+      hideLoader();
     }
-    await refreshUnitBundle(true);
-    showTopToast('Data transaksi terpilih telah dibersihkan');
   };
 
   // =========================================================================
