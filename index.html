@@ -513,6 +513,65 @@
       100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
 
+    /* ================= POPUP LAYAR BERHASIL SIMPAN DATA (AUTO-CLOSE 1.8 DETIK) ================= */
+    #save-success-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000090;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #save-success-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .save-success-modal {
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 32px 28px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      transform: scale(0.88);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #save-success-overlay.show .save-success-modal {
+      transform: scale(1);
+    }
+    .save-success-check-circle {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #16a34a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.75rem;
+      margin: 0 auto 18px;
+      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.24);
+    }
+    .save-success-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .save-success-subtext {
+      font-size: 0.86rem;
+      color: #64748b;
+      margin: 0;
+      line-height: 1.45;
+    }
+
     #content {
       padding: 16px 22px 32px;
       min-height: 100vh;
@@ -585,6 +644,7 @@
       gap: 10px;
       position: relative;
       z-index: 100;
+      text-transform: uppercase;
     }
 
     .header-left {
@@ -604,12 +664,14 @@
       font-size: 1rem;
       line-height: 1.25;
       color: #0f172a;
+      text-transform: uppercase;
     }
 
     #top-academic-info {
       font-size: 0.78rem;
       line-height: 1.3;
       color: #64748b;
+      text-transform: uppercase;
     }
 
     .header-actions {
@@ -1387,6 +1449,17 @@
   <!-- TOP TOAST NOTIFICATION -->
   <div id="top-toast-container"></div>
 
+  <!-- POPUP LAYAR BERHASIL SIMPAN DATA (AUTO-CLOSE TANPA TOMBOL) -->
+  <div id="save-success-overlay">
+    <div class="save-success-modal">
+      <div class="save-success-check-circle">
+        <i class="fas fa-check"></i>
+      </div>
+      <div class="save-success-title">Data Berhasil Disimpan</div>
+      <p class="save-success-subtext" id="save-success-subtext">Data berhasil disimpan.</p>
+    </div>
+  </div>
+
   <!-- FAST TOP PROGRESS LOADER -->
   <div id="fast-loader"><div class="loader-bar-inner"></div></div>
 
@@ -1441,7 +1514,7 @@
 
       <div class="mt-4 small text-muted lh-sm">
         <span id="env-badge" class="badge bg-warning text-dark mb-2 px-3 py-1 rounded-pill hidden">MODE PREVIEW AKTIF</span>
-        <div>&copy; 2027 <strong>Zayn Luthfi</strong> • All Rights Reserved</div>
+        <div>&copy; 2026 <strong>Zayn Luthfi</strong> • All Rights Reserved</div>
       </div>
     </div>
   </div>
@@ -3282,6 +3355,25 @@
   }
   window.showTopToast = showTopToast;
 
+  let saveSuccessPopupTimer = null;
+  function showSaveSuccessPopup(subtext = 'Data berhasil disimpan.', onComplete = null) {
+    const overlay = document.getElementById('save-success-overlay');
+    const subEl = document.getElementById('save-success-subtext');
+    if (!overlay || !subEl) {
+      if (typeof onComplete === 'function') onComplete();
+      return;
+    }
+    if (saveSuccessPopupTimer) clearTimeout(saveSuccessPopupTimer);
+    subEl.innerText = subtext;
+    overlay.classList.add('show');
+
+    saveSuccessPopupTimer = setTimeout(() => {
+      overlay.classList.remove('show');
+      if (typeof onComplete === 'function') onComplete();
+    }, 1800);
+  }
+  window.showSaveSuccessPopup = showSaveSuccessPopup;
+
   function showLoader() {
     document.getElementById('fast-loader')?.classList.add('show');
   }
@@ -3726,8 +3818,8 @@
 
       const cfg = UNIT_BUNDLE.config;
       applyUnitTheme(cfg.theme_color || (unit === 'SMK' ? '#1e3a8a' : '#0f766e'));
-      document.getElementById('top-school-title').innerText = cfg.school_name || `${unit} AL MUBAROK`;
-      document.getElementById('top-academic-info').innerText = `TP ${cfg.academic_year || '2026/2027'} • Semester ${cfg.semester || 'Ganjil'}`;
+      document.getElementById('top-school-title').innerText = (cfg.school_name || `${unit} AL MUBAROK`).toUpperCase();
+      document.getElementById('top-academic-info').innerText = `TP ${cfg.academic_year || '2026/2027'} • SEMESTER ${(cfg.semester || 'Ganjil').toUpperCase()}`;
       document.getElementById('dash-alamat').innerText = cfg.address || 'Sistem Administrasi Guru Terpadu Al Mubarok';
 
       syncUnreadCountsFromBundle();
@@ -4173,7 +4265,7 @@
     document.getElementById('ann-content').value = '';
     document.getElementById('ann-important').checked = false;
     renderAnnouncementsBoard();
-    showTopToast('Pengumuman berhasil dipublikasikan ke seluruh guru & staf');
+    showSaveSuccessPopup('Data pengumuman berhasil disimpan.');
   };
 
   window.deleteAnnouncementItem = async function (id) {
@@ -4364,7 +4456,7 @@
       await refreshUnitBundle(true);
       resetSidebarLinkForm();
       renderTautanView();
-      showTopToast(editId ? 'Tautan berhasil diperbarui' : 'Tautan baru berhasil dipublikasikan');
+      showSaveSuccessPopup(editId ? 'Data tautan berhasil diperbarui.' : 'Data tautan berhasil disimpan.');
     } catch (err) {
       showTopToast('Gagal menyimpan tautan: ' + (err.message || 'Cek koneksi'), 'error');
     } finally {
@@ -4815,7 +4907,7 @@
       await refreshUnitBundle(true);
       resetJurnalForm();
       renderJurnalTable();
-      showTopToast(id ? 'Jurnal berhasil diperbarui' : 'Jurnal mengajar berhasil disimpan');
+      showSaveSuccessPopup(id ? 'Data jurnal mengajar berhasil diperbarui.' : 'Data jurnal mengajar berhasil disimpan.');
     } catch (err) {
       showTopToast('Gagal menyimpan jurnal: ' + err.message, 'error');
     } finally {
@@ -4940,10 +5032,13 @@
     if (IS_PREVIEW) PREVIEW_DB.teacher_attendance.unshift({ id: 'PA-' + Date.now(), ...payload });
     else if (supabase) await supabase.from('teacher_attendance').insert([payload]);
 
+    document.getElementById('pg-tgl').value = getLocalISODate();
+    document.getElementById('pg-status').value = 'Hadir';
+    document.getElementById('pg-ket').value = '';
     await refreshUnitBundle(true);
     renderPresensiGuruTable();
     renderHomeDashboard();
-    showTopToast('Presensi guru berhasil disimpan');
+    showSaveSuccessPopup('Data presensi kehadiran guru berhasil disimpan.');
   };
 
   function renderPresensiGuruTable() {
@@ -4984,9 +5079,15 @@
     if (IS_PREVIEW) PREVIEW_DB.schedules.push({ id: 'JD-' + Date.now(), ...payload });
     else if (supabase) await supabase.from('schedules').insert([payload]);
 
+    document.getElementById('jd-jam').value = '';
+    document.getElementById('jd-kelas').value = '';
+    document.getElementById('jd-mapel').value = '';
+    document.getElementById('jd-guru').value = '';
+    if (document.getElementById('jd-ruang')) document.getElementById('jd-ruang').value = '';
+    document.getElementById('jd-waktu').value = '';
     await refreshUnitBundle(true);
     renderJadwalTable();
-    showTopToast('Jadwal mengajar ditambahkan');
+    showSaveSuccessPopup('Data jadwal mengajar berhasil disimpan.');
   };
 
   window.deleteJadwalItem = async function (id) {
@@ -5290,7 +5391,7 @@
       await refreshUnitBundle(true);
       cancelJadwalExcelPreview();
       renderJadwalTable();
-      showTopToast(`${payloads.length} jadwal mengajar (${activeUnit}) berhasil diimpor`);
+      showSaveSuccessPopup(`${payloads.length} data jadwal mengajar berhasil disimpan.`);
     } catch (err) {
       showTopToast('Gagal menyimpan jadwal impor: ' + err.message, 'error');
     } finally {
@@ -5350,8 +5451,13 @@
     if (IS_PREVIEW) PREVIEW_DB.student_attendance.push(...records.map((r, i) => ({ id: 'SA-' + Date.now() + i, ...r })));
     else if (supabase) await supabase.from('student_attendance').insert(records);
 
+    document.getElementById('as-tgl').value = getLocalISODate();
+    document.getElementById('as-mapel').value = '';
+    document.getElementById('as-kelas').value = '';
+    const tbody = document.querySelector('#tbl-input-absen-siswa tbody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Pilih Mapel dan Kelas lalu klik Muat Siswa.</td></tr>';
     await refreshUnitBundle(true);
-    showTopToast('Absensi siswa berhasil disimpan');
+    showSaveSuccessPopup('Data absensi siswa berhasil disimpan.');
   };
 
   window.renderRekapAbsenSiswaMapel = function () {
@@ -5419,8 +5525,13 @@
     if (IS_PREVIEW) PREVIEW_DB.grades.push(...records.map((r, i) => ({ id: 'GR-' + Date.now() + i, ...r })));
     else if (supabase) await supabase.from('grades').insert(records);
 
+    document.getElementById('nl-mapel').value = '';
+    document.getElementById('nl-kelas').value = '';
+    document.getElementById('nl-jenis').value = '';
+    const tbody = document.querySelector('#tbl-input-nilai tbody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-3">Pilih Mapel, Kelas, dan Jenis Nilai lalu klik Muat.</td></tr>';
     await refreshUnitBundle(true);
-    showTopToast('Nilai siswa berhasil disimpan');
+    showSaveSuccessPopup('Data penilaian siswa berhasil disimpan.');
   };
 
   window.renderLeger = function () {
@@ -5467,9 +5578,17 @@
     if (IS_PREVIEW) PREVIEW_DB.class_agendas.unshift({ id: 'AG-' + Date.now(), ...payload });
     else if (supabase) await supabase.from('class_agendas').insert([payload]);
 
+    document.getElementById('am-tgl').value = getLocalISODate();
+    document.getElementById('am-jam').value = '';
+    document.getElementById('am-mapel').value = '';
+    document.getElementById('am-kelas').value = '';
+    document.getElementById('am-materi').value = '';
+    document.getElementById('am-sts').value = 'Terlaksana';
+    document.getElementById('am-absen').value = '';
+    document.getElementById('am-ket').value = '';
     await refreshUnitBundle(true);
     renderJurnalMapelTable();
-    showTopToast('Jurnal mapel kelas tersimpan');
+    showSaveSuccessPopup('Data jurnal mapel kelas berhasil disimpan.');
   };
 
   function renderJurnalMapelTable() {
@@ -5505,9 +5624,15 @@
     if (IS_PREVIEW) PREVIEW_DB.counseling.unshift({ id: 'BK-' + Date.now(), ...payload });
     else if (supabase) await supabase.from('counseling').insert([payload]);
 
+    document.getElementById('bk-tgl').value = getLocalISODate();
+    document.getElementById('bk-kelas').value = '';
+    document.getElementById('bk-siswa').innerHTML = '';
+    document.getElementById('bk-jenis').value = 'Akademik';
+    document.getElementById('bk-masalah').value = '';
+    document.getElementById('bk-solusi').value = '';
     await refreshUnitBundle(true);
     renderBimbinganTable();
-    showTopToast('Catatan bimbingan wali disimpan');
+    showSaveSuccessPopup('Data jurnal / bimbingan wali berhasil disimpan.');
   };
 
   function renderBimbinganTable() {
@@ -5565,7 +5690,7 @@
       await refreshUnitBundle(true);
       resetUserForm();
       renderUsersTable();
-      showTopToast(`Data pengguna unit ${activeUnit} berhasil disimpan`);
+      showSaveSuccessPopup(`Data pengguna unit ${activeUnit} berhasil disimpan.`);
     } catch (err) {
       showTopToast('Gagal menyimpan pengguna: ' + (err.message || 'Cek koneksi'), 'error');
     } finally {
@@ -5904,7 +6029,7 @@
       await refreshUnitBundle(true);
       cancelUserExcelPreview();
       renderUsersTable();
-      showTopToast(`${payloads.length} data pengguna (${activeUnit}) berhasil diimpor`);
+      showSaveSuccessPopup(`${payloads.length} data pengguna berhasil disimpan.`);
     } catch (err) {
       showTopToast('Gagal mengimpor data pengguna: ' + (err.message || 'Cek koneksi'), 'error');
     } finally {
@@ -5929,7 +6054,7 @@
 
     document.getElementById('cp-old').value = '';
     document.getElementById('cp-new').value = '';
-    showTopToast('Password Anda berhasil diubah');
+    showSaveSuccessPopup('Password baru Anda berhasil disimpan.');
   };
 
   // --- DATA KELAS & SISWA ---
@@ -5967,9 +6092,11 @@
     };
     if (IS_PREVIEW) PREVIEW_DB.classes.push({ id: 'C-' + Date.now(), ...payload });
     else if (supabase) await supabase.from('classes').insert([payload]);
+    document.getElementById('nc-nama').value = '';
+    document.getElementById('nc-program').value = '';
     await refreshUnitBundle(true);
     setupMasterKelasForm();
-    showTopToast('Kelas ditambahkan');
+    showSaveSuccessPopup('Data kelas / rombel berhasil disimpan.');
   };
 
   window.deleteClass = async function (id) {
@@ -5992,7 +6119,7 @@
     document.getElementById('st-single-nama').value = '';
     await refreshUnitBundle(true);
     renderMasterSiswaTable();
-    showTopToast('Siswa ditambahkan');
+    showSaveSuccessPopup('Data siswa berhasil disimpan.');
   };
 
   window.importSiswaMassal = async function () {
@@ -6007,7 +6134,7 @@
     document.getElementById('imp-siswa-text').value = '';
     await refreshUnitBundle(true);
     renderMasterSiswaTable();
-    showTopToast(`${records.length} siswa berhasil diimpor`);
+    showSaveSuccessPopup(`${records.length} data siswa berhasil disimpan.`);
   };
 
   window.prosesNaikKelas = async function () {
@@ -6108,7 +6235,7 @@
       if (document.getElementById('nm-kelas')) document.getElementById('nm-kelas').value = '';
       await refreshUnitBundle(true);
       renderSubjectsTable();
-      showTopToast(`Mata pelajaran (${activeUnit}) berhasil ditambahkan`);
+      showSaveSuccessPopup(`Data mata pelajaran (${activeUnit}) berhasil disimpan.`);
     } catch (err) {
       showTopToast('Gagal menambah mata pelajaran: ' + (err.message || 'Cek koneksi'), 'error');
     } finally {
@@ -6391,7 +6518,7 @@
       await refreshUnitBundle(true);
       cancelMapelExcelPreview();
       renderSubjectsTable();
-      showTopToast(`${payloads.length} mata pelajaran (${activeUnit}) berhasil diimpor`);
+      showSaveSuccessPopup(`${payloads.length} data mata pelajaran berhasil disimpan.`);
     } catch (err) {
       showTopToast('Gagal mengimpor mata pelajaran: ' + (err.message || 'Cek koneksi'), 'error');
     } finally {
@@ -6632,7 +6759,7 @@
     else if (supabase) await supabase.from('schools').upsert(payload, { onConflict: 'unit_id' });
 
     await refreshUnitBundle(true);
-    showTopToast('Pengaturan unit, verifikasi Kepala Sekolah & kop lembaga tersimpan');
+    showSaveSuccessPopup('Data pengaturan unit & kop lembaga berhasil disimpan.');
   };
 
   // =========================================================================
@@ -7356,6 +7483,11 @@
     const cloneTbl = tbl.cloneNode(true);
     cloneTbl.querySelectorAll('.no-print').forEach(el => el.remove());
 
+    // Konversi seluruh teks header kolom tabel cetak menjadi HURUF KAPITAL SEMUA (UPPERCASE)
+    cloneTbl.querySelectorAll('thead th, thead td').forEach(th => {
+      th.textContent = (th.textContent || '').trim().toUpperCase();
+    });
+
     const rowBarcodes = {};
     const bodyTrs = cloneTbl.querySelectorAll('tbody tr');
     bodyTrs.forEach((tr, rIdx) => {
@@ -7375,30 +7507,55 @@
       html: cloneTbl,
       startY: startTableY + 4,
       theme: 'grid',
+      tableLineColor: [30, 41, 59],
+      tableLineWidth: 0.35,
       styles: {
         fontSize: 8,
-        cellPadding: 2,
+        cellPadding: 2.2,
         valign: 'middle',
-        minCellHeight: isJurnalTable ? 14 : 8
+        lineColor: [30, 41, 59],
+        lineWidth: 0.3,
+        textColor: [15, 23, 42],
+        minCellHeight: isJurnalTable ? 12 : 8
       },
-      headStyles: { fillColor: [15, 118, 110], textColor: 255, halign: 'center' },
+      headStyles: {
+        fillColor: [15, 118, 110],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+        halign: 'center',
+        valign: 'middle',
+        lineColor: [30, 41, 59],
+        lineWidth: 0.35
+      },
+      bodyStyles: {
+        lineColor: [30, 41, 59],
+        lineWidth: 0.3
+      },
       didParseCell: function (data) {
-        if (data.section === 'body' && data.column.index === barcodeColIdx && rowBarcodes[data.row.index]) {
-          const teacherLabel = (data.cell.text || []).join(' ').trim();
-          data.cell.text = teacherLabel ? ['', '', teacherLabel] : [''];
-          data.cell.styles.halign = 'center';
-          data.cell.styles.valign = 'bottom';
-          data.cell.styles.fontSize = 6.5;
+        if (data.section === 'head') {
+          if (Array.isArray(data.cell.text)) {
+            data.cell.text = data.cell.text.map(t => String(t).toUpperCase());
+          } else if (typeof data.cell.text === 'string') {
+            data.cell.text = data.cell.text.toUpperCase();
+          }
           data.cell.styles.fontStyle = 'bold';
+          data.cell.styles.lineColor = [30, 41, 59];
+          data.cell.styles.lineWidth = 0.35;
+        }
+        if (data.section === 'body' && data.column.index === barcodeColIdx && rowBarcodes[data.row.index]) {
+          // Pure barcode saja tanpa tulisan nama guru di bawah barcode pada file cetak
+          data.cell.text = [''];
+          data.cell.styles.halign = 'center';
+          data.cell.styles.valign = 'middle';
         }
       },
       didDrawCell: function (data) {
         if (data.section === 'body' && data.column.index === barcodeColIdx && rowBarcodes[data.row.index]) {
           try {
-            const imgW = Math.min(data.cell.width - 4, 28);
-            const imgH = 7.5;
+            const imgW = Math.min(data.cell.width - 4, 30);
+            const imgH = 8.5;
             const imgX = data.cell.x + (data.cell.width - imgW) / 2;
-            const imgY = data.cell.y + 1.5;
+            const imgY = data.cell.y + (data.cell.height - imgH) / 2;
             doc.addImage(rowBarcodes[data.row.index], 'PNG', imgX, imgY, imgW, imgH);
           } catch (err) {
             console.warn('Gagal render barcode di cell PDF:', err);
