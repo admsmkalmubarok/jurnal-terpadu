@@ -7096,6 +7096,78 @@
     }
   }
 
+  // Warna header tabel cetak per jenjang
+  const PRINT_HEAD_COLORS = {
+    SMP: [187, 247, 208], // hijau muda
+    SMK: [186, 230, 253]  // biru muda
+  };
+  const PRINT_JURNAL_TABLES = ['tbl-jurnal-list', 'tbl-rekap-preview-jurnal'];
+
+  function getPrintCellText(cell) {
+    const clone = cell.cloneNode(true);
+    clone.querySelectorAll('button, .btn, .no-print').forEach(el => el.remove());
+    clone.querySelectorAll('br').forEach(el => el.replaceWith('\n'));
+    clone.querySelectorAll('div, p').forEach(el => el.prepend('\n'));
+    return clone.textContent.split('\n').map(t => t.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+  }
+
+  // Menyusun data tabel untuk PDF: tanpa kolom Aksi, header huruf kapital.
+  // Untuk Jurnal Mengajar, kolom nama guru juga dibuang dan kolom paraf hanya berjudul BARCODE.
+  function buildPrintTableData(tableId, isJurnalPrint) {
+    const result = { head: [], body: [], barcodeCol: -1 };
+    const table = document.getElementById(tableId);
+    if (!table) return result;
+
+    const skip = new Set();
+    const headRows = Array.from(table.querySelectorAll('thead tr'));
+    headRows.forEach(tr => {
+      let col = 0;
+      Array.from(tr.cells).forEach(th => {
+        const label = getPrintCellText(th).toUpperCase();
+        if (th.classList.contains('no-print') || label === 'AKSI' || (isJurnalPrint && label === 'GURU')) skip.add(col);
+        col += th.colSpan;
+      });
+    });
+
+    const readRow = (tr, isHead) => {
+      const row = [];
+      let col = 0;
+      Array.from(tr.cells).forEach(cell => {
+        const start = col;
+        col += cell.colSpan;
+        let span = 0;
+        for (let i = start; i < col; i++) if (!skip.has(i)) span++;
+        if (!span) return;
+
+        let content = getPrintCellText(cell);
+        const styles = {};
+        let barcode = '';
+        if (isHead) {
+          content = content.toUpperCase();
+          if (content.includes('BARCODE')) {
+            content = 'BARCODE';
+            result.barcodeCol = row.length;
+          }
+        } else {
+          const img = cell.querySelector('img');
+          if (img && img.src.startsWith('data:image')) {
+            barcode = img.src;
+            content = '';
+            styles.minCellHeight = 13;
+          }
+          if (cell.classList.contains('text-center') || table.classList.contains('text-center')) styles.halign = 'center';
+          if (cell.classList.contains('text-start')) styles.halign = 'left';
+        }
+        row.push({ content: content, colSpan: span, rowSpan: cell.rowSpan, styles: styles, barcode: barcode });
+      });
+      return row;
+    };
+
+    result.head = headRows.map(tr => readRow(tr, true));
+    result.body = Array.from(table.querySelectorAll('tbody tr')).map(tr => readRow(tr, false));
+    return result;
+  }
+
   window.printPDF = function (tableId, title) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [330, 215] });
@@ -7125,48 +7197,35 @@
     doc.setFont('helvetica', 'bold');
     doc.text(`${title.replace(/_/g, ' ').toUpperCase()} — TP ${cfg.academic_year || ''} (${(cfg.semester || '').toUpperCase()})`, pageW / 2, tableStartY, { align: 'center' });
 
-    const tableEl = document.getElementById(tableId);
-    const rowImages = {};
-    if (tableEl) {
-      const bodyRows = tableEl.querySelectorAll('tbody tr');
-      bodyRows.forEach((tr, rIdx) => {
-        const img = tr.querySelector('img');
-        if (img && img.src && img.src.startsWith('data:image')) {
-          rowImages[rIdx] = img.src;
-        }
-      });
-    }
+    const isJurnalPrint = PRINT_JURNAL_TABLES.includes(tableId);
+    const tableData = buildPrintTableData(tableId, isJurnalPrint);
+    const unitKey = String(SESSION.activeUnit || '').toUpperCase();
+    const headColor = PRINT_HEAD_COLORS[unitKey] || PRINT_HEAD_COLORS.SMP;
+    const lineColor = [30, 41, 59];
 
-    const totalCols = tableEl ? tableEl.querySelectorAll('thead th:not(.no-print)').length : 0;
-    const hasBarcodeCol = Object.keys(rowImages).length > 0 && totalCols > 0;
-    const barcodeColIdx = totalCols - 1;
+    const columnStyles = {};
+    if (tableData.barcodeCol >= 0) columnStyles[tableData.barcodeCol] = { cellWidth: 50 };
 
     doc.autoTable({
-      html: `#${tableId}`,
+      head: tableData.head,
+      body: tableData.body,
       startY: tableStartY + 5,
       theme: 'grid',
-      styles: { fontSize: 8, cellPadding: 2, valign: 'middle' },
-      headStyles: { fillColor: [15, 118, 110], textColor: 255, halign: 'center' },
-      ignoreElements: (el) => el.classList && el.classList.contains('no-print'),
-      didParseCell: function (data) {
-        if (hasBarcodeCol && data.section === 'body' && data.column.index === barcodeColIdx && rowImages[data.row.index]) {
-          data.cell.text = [''];
-          data.cell.styles.minCellHeight = 12;
-          data.cell.styles.minCellWidth = 34;
-        }
-      },
+      margin: { left: 14, right: 14 },
+      styles: { fontSize: 8, cellPadding: 2, valign: 'middle', textColor: [15, 23, 42], lineColor: lineColor, lineWidth: 0.35 },
+      headStyles: { fillColor: headColor, textColor: [15, 23, 42], fontStyle: 'bold', halign: 'center', lineColor: lineColor, lineWidth: 0.6 },
+      columnStyles: columnStyles,
+      tableLineColor: lineColor,
+      tableLineWidth: 0.6,
+      rowPageBreak: 'avoid',
       didDrawCell: function (data) {
-        if (hasBarcodeCol && data.section === 'body' && data.column.index === barcodeColIdx && rowImages[data.row.index]) {
-          try {
-            const imgData = rowImages[data.row.index];
-            const pad = 1.5;
-            const maxW = Math.min(32, data.cell.width - pad * 2);
-            const maxH = Math.min(9.5, data.cell.height - pad * 2);
-            const xPos = data.cell.x + (data.cell.width - maxW) / 2;
-            const yPos = data.cell.y + (data.cell.height - maxH) / 2;
-            doc.addImage(imgData, 'PNG', xPos, yPos, maxW, maxH);
-          } catch (e) {}
-        }
+        const imgData = data.section === 'body' && data.cell.raw && data.cell.raw.barcode;
+        if (!imgData) return;
+        try {
+          const maxW = Math.min(46, data.cell.width - 3);
+          const maxH = Math.min(10, data.cell.height - 2);
+          doc.addImage(imgData, 'PNG', data.cell.x + (data.cell.width - maxW) / 2, data.cell.y + (data.cell.height - maxH) / 2, maxW, maxH);
+        } catch (e) {}
       }
     });
 
@@ -7248,7 +7307,7 @@
     doc.text((cfg.school_name || `${SESSION.activeUnit} AL MUBAROK`).toUpperCase(), pageW / 2, 20, { align: 'center' });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
-    doc.text(`${cfg.address || ''} • NPSN: ${cfg.npsn || '-'}`, pageW / 2, 26, { align: 'center' });
+    doc.text(`${cfg.address || ''} • NPSN: ${cfg.npsn || '-'}`.toUpperCase(), pageW / 2, 26, { align: 'center' });
     doc.setLineWidth(0.7);
     doc.line(14, 29, pageW - 14, 29);
   }
